@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="94bad9ab2100">
+<meta name="vz-build" content="70496cef5b2a">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -269,6 +269,7 @@ body.land .ex-table-wrap{display:block}
 .tile-s{font-size:.64rem;color:var(--muted);line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile-s b{color:var(--ink);font-weight:800}
 .tile-s .wait::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:5px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
+.tile-s .wait.q::before{animation:none;background:#c3ced8}
 .tile-dot{position:absolute;top:10px;right:22px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.6rem;font-weight:800;display:grid;place-items:center}
 .tiles.enter .tile{animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes tileIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
@@ -771,12 +772,13 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       if (dot) dot.remove();
       return;
     }
-    var ld = d.loading || {}, wait = '<span class="wait">Yükleniyor…</span>';
+    var ld = d.loading || {}, wait = '<span class="wait">Yükleniyor…</span>', queued = '<span class="wait q">Sırada…</span>';
+    var restWait = ld.rest === 'queued' ? queued : wait;
     var ex = (d.exams && d.exams.rows) || [];
     if (!d.exams) setTile('tsExam', ld.exams ? wait : 'Şu an alınamadı');
     else setTile('tsExam', ex.length ? '<b>' + ex.length + '</b> sınav · son: ' + esc(ex[0].title || '') : 'Henüz yayımlanmış sınav yok');
     var k = d.kkt || {}, res = k.results || [], def = k.deficient || [];
-    if (!d.kkt) setTile('tsKkt', ld.rest ? wait : 'Şu an alınamadı');
+    if (!d.kkt) setTile('tsKkt', ld.rest ? restWait : 'Şu an alınamadı');
     else setTile('tsKkt', res.length ? '<b>' + res.length + '</b> KKT' + (def.length ? ' · <b>' + def.length + '</b> eksik kazanım' : '')
       : (def.length ? '<b>' + def.length + '</b> eksik kazanım' : 'Henüz KKT sonucu yok'));
     if (kt) {
@@ -787,12 +789,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       } else if (dot) dot.remove();
     }
     var a = d.analysis;
-    setTile('tsAnalysis', !a && d.analysis_loading ? '<span class="wait">Hazırlanıyor…</span>'
+    setTile('tsAnalysis', !a && d.analysis_loading ? (ld.analysis === 'queued' ? queued : '<span class="wait">Hazırlanıyor…</span>')
       : a && a.courses && a.courses.length ? '<b>' + a.courses.length + '</b> ders · KKT ve sınav soruları'
         : a ? 'Henüz sayılacak soru yok' : 'Şu an hazırlanamadı');
     var g = d.general || {}, topics = (g.topics || []).length, hw = g.homework || [], acts = g.activities || [];
     if (!('general' in d)) {
-      ['tsTopics', 'tsHomework', 'tsStudy'].forEach(function (id) { setTile(id, ld.rest ? wait : 'Şu an alınamadı'); });
+      ['tsTopics', 'tsHomework', 'tsStudy'].forEach(function (id) { setTile(id, ld.rest ? restWait : 'Şu an alınamadı'); });
     } else {
       var tasks = 0;
       hw.forEach(function (c) { tasks += (c.tasks || []).length; });
@@ -1515,7 +1517,8 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if ($('btnRefresh')) $('btnRefresh').classList.add('spin');
     var key = cacheKey(), before = state.liveCache[key] ? JSON.parse(JSON.stringify(state.liveCache[key])) : null;
     var d = state.liveCache[key] || { student: { no: no } };
-    d.loading = { exams: true, rest: true, analysis: true };
+    // Sırayla: önce sınavlar, gelince KKT ve diğerleri, en son analiz (sırası gelmeyen bölüm «Sırada…»).
+    d.loading = { exams: true, rest: 'queued', analysis: 'queued' };
     state.liveCache[key] = d;
     renderLive();
     var errors = [], authError = null;
@@ -1550,11 +1553,16 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     }
     try {
       d.analysis_loading = true;
-      // Sınavlar önce istenir; KKT ve analiz hemen ardından, beklemeden.
-      var jobs = [one('exams')];
-      jobs.push(new Promise(function (res) { setTimeout(function () { one('rest').then(res); }, 150); }));
-      jobs.push(new Promise(function (res) { setTimeout(function () { one('analysis').then(res); }, 300); }));
-      await Promise.all(jobs);
+      // Sırayla: sunucu tek işe odaklanır, Sınav Sonuçları en hızlı gelir; diğerleri arka planda arkasından.
+      function next(part) {
+        if (!same() || authError) return Promise.resolve();
+        var cur = state.liveCache[key];
+        if (cur && cur.loading) { cur.loading[part] = true; if (cacheKey() === key) renderTiles(cur); }
+        return one(part);
+      }
+      await one('exams');
+      await next('rest');
+      await next('analysis');
       lastSync = Date.now();
       if (!same()) return;
       var now = state.liveCache[key];
