@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="2efa4beb30c4">
+<meta name="vz-build" content="3606a00108a8">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -347,6 +347,8 @@ body.land .ex-table-wrap{display:block}
       state.students = s.students || [];
       state.activeNo = s.activeNo || '';
       state.liveCache = legacy ? {} : (s.liveCache || {});
+      // Yarıda kalmış analiz isteği: kayıtlı sayfada «Hazırlanıyor…» takılı kalmasın.
+      Object.keys(state.liveCache).forEach(function (k) { if (state.liveCache[k]) state.liveCache[k].analysis_loading = false; });
       state.isAdmin = !!s.isAdmin;
       state.isStudent = !!s.isStudent;
       state.adminRole = s.adminRole || '';
@@ -872,11 +874,16 @@ body.land .ex-table-wrap{display:block}
     var card = $('analysisCard'), a = d.analysis;
     if (!card) return;
     var html = '<h2>Ana Kazanım Sınav ve KKT Soru Analizi</h2>';
+    if (!a && d.analysis_loading) {
+      card.innerHTML = html + '<div class="empty-state"><strong>Hazırlanıyor…</strong>Diğer bilgilere bakarken analiz hesaplanıyor.</div>';
+      return;
+    }
     if (!a || !a.courses || !a.courses.length) {
       card.innerHTML = html + '<div class="empty-state">' + (a ? 'Henüz sayılacak KKT ya da sınav sorusu yok.' : 'Analiz şu an hazırlanamadı; biraz sonra yenileyin.') + '</div>';
       return;
     }
-    html += '<p class="muted sm">Veliye açık KKT\'ler ve yayımlanmış sınavlar · yüzde: doğru / soru. Derse dokunun.</p>';
+    html += '<p class="muted sm">Veliye açık KKT\'ler ve yayımlanmış sınavlar · yüzde: doğru / soru. Derse dokunun.' +
+      (d.analysis_loading ? ' <em>· güncelleniyor…</em>' : '') + '</p>';
     html += a.courses.map(function (c) {
       var open = !!ui.gaOpen[c.cat], asked = c.tot.k[0] + c.tot.e[0];
       var head = '<button type="button" class="ga-head' + (open ? ' on' : '') + '" data-ga="' + esc(c.cat) + '" aria-expanded="' + open + '">' +
@@ -975,16 +982,22 @@ body.land .ex-table-wrap{display:block}
     syncing = true;
     if ($('btnRefresh')) $('btnRefresh').classList.add('spin');
     try {
-      var d = await api({ action: 'parent_live', student_no: no, parent_code: code, force: !!manual });
+      // Önce sınavlar, KKT, güncel konu ve geç gelme (hızlı); analiz arkasından ayrı istekle gelir.
+      var d = await api({ action: 'parent_live', part: 'main', student_no: no, parent_code: code, force: !!manual });
       lastSync = Date.now();
       if (session !== sessionVersion || code !== state.parentCode || no !== studentKey(state.activeNo)) return;
       validateIdentity(d, no);
       var key = cacheKey(), before = state.liveCache[key];
+      if (d.analysis_pending) {
+        d.analysis = before && before.analysis ? before.analysis : null;   // yenisi gelene kadar son analiz
+        d.analysis_loading = true;
+      }
       state.liveCache[key] = d;
       writeState();
       renderLive();
       if (manual) log('Bilgiler yenilendi.', true);
       else if (before && before.generated_at !== d.generated_at && changedVisible(before, d)) log('Yeni bilgi var — sayfa güncellendi.', true);
+      if (d.analysis_pending) loadAnalysis(no, code, session, key, !!manual);
     } catch (e) {
       if (manual || !state.liveCache[cacheKey()]) {
         log(e.message || String(e), false);
@@ -998,6 +1011,22 @@ body.land .ex-table-wrap{display:block}
       syncing = false;
       if ($('btnRefresh')) $('btnRefresh').classList.remove('spin');
     }
+  }
+  // «Ana Kazanım Sınav ve KKT Soru Analizi»: sayfa açıldıktan sonra arka planda.
+  async function loadAnalysis(no, code, session, key, manual) {
+    var a = null, failed = false;
+    try { a = await api({ action: 'parent_live', part: 'analysis', student_no: no, parent_code: code, force: manual }); }
+    catch (e) { failed = true; }
+    if (session !== sessionVersion || code !== state.parentCode || no !== studentKey(state.activeNo)) return;
+    var d = state.liveCache[key];
+    if (!d) return;
+    if (!failed) {
+      try { validateIdentity(a, no); } catch (e2) { failed = true; }
+    }
+    if (!failed) d.analysis = a.analysis || null;
+    d.analysis_loading = false;
+    writeState();
+    if (cacheKey() === key) renderAnalysis(d);
   }
   function changedVisible(a, b) {
     function strip(x) { return JSON.stringify([x.late, x.exams, x.kkt, x.analysis, x.general]); }
