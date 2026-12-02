@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="3606a00108a8">
+<meta name="vz-build" content="986985e1b070">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -250,6 +250,57 @@ body.land .ex-table-wrap{display:block}
 .ga-tag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.64rem;font-weight:800;vertical-align:1px}
 .ga-note{font-style:italic;font-size:.74rem}
 @media (prefers-color-scheme: dark){.ga-course,.ga-head{background:transparent}.ga-head.on{background:#ffffff10}.ga-row.cur{background:#3a2a10}}
+
+/* Bölüm düğmeleri: satırda iki kare */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;
+  aspect-ratio:1/1;min-height:0;width:100%;margin:0;padding:14px;text-align:left;border-radius:20px;
+  background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px #173d620d,0 8px 20px #173d6212;
+  font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .18s ease}
+.tile:active{transform:scale(.965);box-shadow:0 1px 2px #173d620d,0 3px 10px #173d6212}
+.tile-ic{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  color:var(--acc);background:color-mix(in srgb,var(--acc) 11%,#fff)}
+.tile-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile-go{position:absolute;top:14px;right:14px;color:#b6c2ce;font-size:1.35rem;line-height:1}
+.tile-t{font-weight:800;font-size:.98rem;color:var(--navy);line-height:1.2}
+.tile-s{font-size:.74rem;color:var(--muted);line-height:1.35;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile-s b{color:var(--ink);font-weight:800}
+.tile-s .wait::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
+.tile-dot{position:absolute;top:12px;right:34px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.tiles.enter .tile{animation:tileIn .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 55ms)}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.25}}
+
+/* Bölüm sayfası: sağdan kayarak açılır */
+.sheet{position:fixed;inset:0;z-index:4000;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateX(100%);visibility:hidden;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s linear .34s;
+  box-shadow:-12px 0 30px #0002}
+.sheet.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s}
+.sheet-bar{display:flex;align-items:center;gap:6px;padding:10px max(10px,env(safe-area-inset-left));
+  padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(135deg,#173d62,#2a5f8f);color:#fff;
+  box-shadow:0 4px 16px #173d6230;flex:0 0 auto}
+.sheet-back{width:42px;min-height:42px;height:42px;padding:0;margin:0;border-radius:12px;background:#ffffff1f;color:#fff;
+  display:grid;place-items:center;flex:0 0 auto}
+.sheet-back:focus{outline:none}.sheet-back:focus-visible{outline:2px solid #ffffffa0;outline-offset:2px}
+.tile:focus{outline:none}.tile:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}
+.sheet-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet-head{min-width:0}
+.sheet-head b{display:block;font-size:1.02rem;line-height:1.2}
+.sheet-head small{display:block;font-size:.74rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-head small .badge-live,.sheet-head small .badge-rep{margin-left:6px}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:12px 12px max(28px,env(safe-area-inset-bottom))}
+.sheet-body>.card{max-width:640px;margin-left:auto;margin-right:auto;animation:secIn .4s cubic-bezier(.2,.8,.2,1) both .08s}
+.sheet-body>.card>h2:first-child{display:none}
+.sec-card:not(.on){display:none}
+@keyframes secIn{from{opacity:0}to{opacity:1}}
+body.sheet-open{overflow:hidden}
+body.land .sheet-body>.card{max-width:980px}
+body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
+@media (orientation:landscape) and (min-width:480px){.sheet-body>.card{max-width:980px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.tile,.sheet,.sheet.open{transition:none}.tiles.enter .tile,.sheet-body>.card,.tile-s .wait::before{animation:none}}
+@supports not (aspect-ratio:1/1){.tile{min-height:160px}}
+@supports not (background:color-mix(in srgb,red 10%,#fff)){.tile-ic{background:#eef4f8}}
 </style>
 </head>
 <body>
@@ -292,10 +343,25 @@ body.land .ex-table-wrap{display:block}
         <section class="card"><div class="who" id="who"></div></section>
         <div id="indexNotice"></div>
         <div id="lateBox"></div>
-        <section class="card" id="examCard"></section>
-        <section class="card" id="kktCard"></section>
-        <section class="card" id="analysisCard"></section>
-        <section class="card" id="generalCard"></section>
+        <!-- Bölümler: açılışta kare düğmeler; dokununca bölüm sağdan kayarak açılır -->
+        <nav class="tiles" id="tiles" aria-label="Bölümler">
+          <button type="button" class="tile" data-sec="examCard" style="--acc:#2f6fb0;--i:0">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg></span>
+            <span class="tile-t">Sınav Sonuçları</span><span class="tile-s" id="tsExam"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="kktCard" style="--acc:#1e7a46;--i:1">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M3.8 6.5l1.4 1.4 2.3-2.6M3.8 12l1.4 1.4 2.3-2.6M3.8 17.5l1.4 1.4 2.3-2.6"/></svg></span>
+            <span class="tile-t">KKT Sonuçları</span><span class="tile-s" id="tsKkt"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="analysisCard" style="--acc:#9a6700;--i:2">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5.5" width="3" height="12.5" rx="1"/><rect x="15.5" y="13.5" width="3" height="4.5" rx="1"/></svg></span>
+            <span class="tile-t">Ana Kazanım Analizi</span><span class="tile-s" id="tsAnalysis"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="generalCard" style="--acc:#6b4fa8;--i:3">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M4.5 5.5a2 2 0 0 1 2-2h12v15h-12a2 2 0 0 0-2 2z"/><path d="M4.5 20.5v-15"/><path d="M8.5 7.5h6.5M8.5 11h6.5"/></svg></span>
+            <span class="tile-t">Konu ve Ödevler</span><span class="tile-s" id="tsGeneral"></span><span class="tile-go">›</span>
+          </button>
+        </nav>
       </div>
 
       <div class="logout-row">
@@ -303,6 +369,22 @@ body.land .ex-table-wrap{display:block}
       </div>
     </div>
   </main>
+
+  <!-- Bölüm sayfası (sağdan kayar). Kartlar burada durur; çizim fonksiyonları kimlikle günceller. -->
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-bar">
+      <button type="button" class="sheet-back" id="sheetBack" aria-label="Geri">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="sheet-head"><b id="sheetTitle"></b><small id="sheetSub"></small></div>
+    </div>
+    <div class="sheet-body" id="sheetBody">
+      <section class="card sec-card" id="examCard"></section>
+      <section class="card sec-card" id="kktCard"></section>
+      <section class="card sec-card" id="analysisCard"></section>
+      <section class="card sec-card" id="generalCard"></section>
+    </div>
+  </div>
 
   <footer id="pageFooter">Veriler yalnızca size bağlı öğrenci için gösterilir. İç öğretmen notları paylaşılmaz.</footer>
   <script>window.VIZYONEDU_API_URL = "https://script.google.com/macros/s/AKfycbyQMRl__AbxTccropfdMou8lNT6pYzIeEAT1kewkrPZW8BJGPjYi6ZzrXAYoDCHi1U/exec";</script>
@@ -507,6 +589,7 @@ body.land .ex-table-wrap{display:block}
   }
 
   function selectStudent(no) {
+    closeSheet();
     state.activeNo = String(no);
     ui.lateOpen = false; ui.actMore = false;
     writeState();
@@ -568,22 +651,111 @@ body.land .ex-table-wrap{display:block}
     }
     var d = state.liveCache[cacheKey()] || null;
     renderWho(st, d);
+    animateTiles();
     if (!d) {
       $('indexNotice').innerHTML = '';
       $('lateBox').innerHTML = '';
       ['examCard', 'kktCard', 'analysisCard', 'generalCard'].forEach(function (id) {
         $(id).innerHTML = '<div class="empty-state"><strong>Yükleniyor…</strong>Bilgiler alınıyor.</div>';
       });
+      renderTiles(null);
       return;
     }
     $('indexNotice').innerHTML = (d.index && !d.index.ready && (d.kkt.src === 'report' || (d.general && d.general.src === 'report')))
       ? '<div class="notice">Anlık veriler hazırlanıyor; şimdilik son rapordaki bilgiler gösteriliyor.</div>' : '';
-    renderLate(d);
-    renderExams(d);
-    renderKkt(d);
-    renderAnalysis(d);
-    renderGeneral(d);
+    // Bir bölüm çizilemezse (beklenmeyen veri) diğerleri yine görünsün.
+    [['lateBox', renderLate], ['examCard', renderExams], ['kktCard', renderKkt], ['analysisCard', renderAnalysis],
+      ['generalCard', renderGeneral]].forEach(function (x) {
+      try { x[1](d); } catch (e) {
+        if ($(x[0])) $(x[0]).innerHTML = '<div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>';
+      }
+    });
+    renderTiles(d);
   }
+
+  // ───────── Bölüm düğmeleri ve bölüm sayfası (sağdan kayar) ─────────
+  var SECTIONS = { examCard: 'Sınav Sonuçları', kktCard: 'KKT · Konu Kavrama Testleri',
+    analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', generalCard: 'Güncel Konular ve Ödevler' };
+  var openSec = '', animatedFor = '';
+  function animateTiles() {
+    var key = cacheKey(), box = $('tiles');
+    if (!box || animatedFor === key) return;
+    animatedFor = key;
+    box.classList.remove('enter');
+    void box.offsetWidth;            // animasyon yeniden başlasın
+    box.classList.add('enter');
+    setTimeout(function () { box.classList.remove('enter'); }, 900);
+  }
+  function setTile(id, html) { var el = $(id); if (el) el.innerHTML = html; }
+  function renderTiles(d) {
+    var guest = !!(d && d.student && d.student.guest);
+    var gt = document.querySelector('.tile[data-sec="generalCard"]');
+    if (gt) gt.hidden = guest;
+    if (guest && openSec === 'generalCard') closeSheet();
+    var kt = document.querySelector('.tile[data-sec="kktCard"]'), dot = kt && kt.querySelector('.tile-dot');
+    if (!d) {
+      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsGeneral'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
+      if (dot) dot.remove();
+      return;
+    }
+    var ex = (d.exams && d.exams.rows) || [];
+    setTile('tsExam', ex.length ? '<b>' + ex.length + '</b> sınav · son: ' + esc(ex[0].title || '') : 'Henüz yayımlanmış sınav yok');
+    var k = d.kkt || {}, res = k.results || [], def = k.deficient || [];
+    setTile('tsKkt', res.length ? '<b>' + res.length + '</b> KKT' + (def.length ? ' · <b>' + def.length + '</b> eksik kazanım' : '')
+      : (def.length ? '<b>' + def.length + '</b> eksik kazanım' : 'Henüz KKT sonucu yok'));
+    if (kt) {
+      if (def.length) {
+        if (!dot) { dot = document.createElement('span'); dot.className = 'tile-dot'; kt.appendChild(dot); }
+        dot.textContent = def.length > 99 ? '99+' : String(def.length);
+        dot.title = 'Takip edilen eksik kazanım';
+      } else if (dot) dot.remove();
+    }
+    var a = d.analysis;
+    setTile('tsAnalysis', !a && d.analysis_loading ? '<span class="wait">Hazırlanıyor…</span>'
+      : a && a.courses && a.courses.length ? '<b>' + a.courses.length + '</b> ders · KKT ve sınav soruları'
+        : a ? 'Henüz sayılacak soru yok' : 'Şu an hazırlanamadı');
+    var g = d.general || {}, topics = (g.topics || []).length, hw = (g.homework || []).length;
+    setTile('tsGeneral', topics ? '<b>' + topics + '</b> güncel konu' + (hw ? ' · <b>' + hw + '</b> derste ödev' : '')
+      : (hw ? '<b>' + hw + '</b> derste ödev' : 'Güncel konu girilmemiş'));
+    if (openSec) sheetHead();
+  }
+  function sheetHead() {
+    var st = activeStudent(), d = state.liveCache[cacheKey()] || null;
+    var name = (d && d.student && d.student.name) || (st && st.name) || '';
+    var h2 = openSec && $(openSec) ? $(openSec).querySelector('h2 span') : null;
+    $('sheetTitle').textContent = SECTIONS[openSec] || '';
+    $('sheetSub').innerHTML = esc(name) + (h2 ? ' ' + h2.outerHTML : '');
+  }
+  function openSheet(id) {
+    if (!SECTIONS[id]) return;
+    Object.keys(SECTIONS).forEach(function (k) { $(k).classList.toggle('on', k === id); });
+    openSec = id;
+    sheetHead();
+    $('sheetBody').scrollTop = 0;
+    var sh = $('sheet');
+    sh.setAttribute('aria-hidden', 'false');
+    sh.classList.add('open');
+    document.body.classList.add('sheet-open');
+    // Telefonun «geri» tuşu bölümü kapatsın
+    try { history.pushState({ vzSheet: id }, ''); } catch (e) {}
+  }
+  function closeSheet() {
+    if (!openSec) return;
+    openSec = '';
+    var sh = $('sheet');
+    sh.classList.remove('open');
+    sh.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-open');
+  }
+  $('tiles').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.tile') : null;
+    if (t && !t.hidden) openSheet(t.getAttribute('data-sec'));
+  });
+  $('sheetBack').addEventListener('click', function () {
+    if (history.state && history.state.vzSheet) history.back(); else closeSheet();
+  });
+  window.addEventListener('popstate', function () { if (openSec) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSec) $('sheetBack').click(); });
 
   function renderWho(st, d) {
     var name = (d && d.student && d.student.name) || st.name || ('Öğrenci ' + st.no);
@@ -1026,7 +1198,7 @@ body.land .ex-table-wrap{display:block}
     if (!failed) d.analysis = a.analysis || null;
     d.analysis_loading = false;
     writeState();
-    if (cacheKey() === key) renderAnalysis(d);
+    if (cacheKey() === key) { renderAnalysis(d); renderTiles(d); }
   }
   function changedVisible(a, b) {
     function strip(x) { return JSON.stringify([x.late, x.exams, x.kkt, x.analysis, x.general]); }
@@ -1083,6 +1255,7 @@ body.land .ex-table-wrap{display:block}
     showSession();
   }
   function doLogout() {
+    closeSheet();
     clearState();
     if ($('parentCode')) $('parentCode').value = '';
     showLogin();
