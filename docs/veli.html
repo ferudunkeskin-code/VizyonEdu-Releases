@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="986985e1b070">
+<meta name="vz-build" content="f6b5d1ef2195">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -430,7 +430,10 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       state.activeNo = s.activeNo || '';
       state.liveCache = legacy ? {} : (s.liveCache || {});
       // Yarıda kalmış analiz isteği: kayıtlı sayfada «Hazırlanıyor…» takılı kalmasın.
-      Object.keys(state.liveCache).forEach(function (k) { if (state.liveCache[k]) state.liveCache[k].analysis_loading = false; });
+      Object.keys(state.liveCache).forEach(function (k) {
+        var x = state.liveCache[k];
+        if (x) { x.analysis_loading = false; delete x.loading; }
+      });
       state.isAdmin = !!s.isAdmin;
       state.isStudent = !!s.isStudent;
       state.adminRole = s.adminRole || '';
@@ -661,13 +664,23 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       renderTiles(null);
       return;
     }
-    $('indexNotice').innerHTML = (d.index && !d.index.ready && (d.kkt.src === 'report' || (d.general && d.general.src === 'report')))
+    $('indexNotice').innerHTML = (d.index && !d.index.ready && ((d.kkt && d.kkt.src === 'report') || (d.general && d.general.src === 'report')))
       ? '<div class="notice">Anlık veriler hazırlanıyor; şimdilik son rapordaki bilgiler gösteriliyor.</div>' : '';
+    // Bölümler ayrı isteklerle gelir: verisi henüz gelmemiş bölüm «Yükleniyor…», gelmeyen «alınamadı».
     // Bir bölüm çizilemezse (beklenmeyen veri) diğerleri yine görünsün.
-    [['lateBox', renderLate], ['examCard', renderExams], ['kktCard', renderKkt], ['analysisCard', renderAnalysis],
-      ['generalCard', renderGeneral]].forEach(function (x) {
+    var loading = d.loading || {};
+    [['lateBox', renderLate, 'late', 'rest'], ['examCard', renderExams, 'exams', 'exams'], ['kktCard', renderKkt, 'kkt', 'rest'],
+      ['analysisCard', renderAnalysis, '', 'analysis'], ['generalCard', renderGeneral, 'general', 'rest']].forEach(function (x) {
+      var box = $(x[0]);
+      if (!box) return;
+      if (x[2] && !(x[2] in d)) {
+        box.innerHTML = x[0] === 'lateBox' ? '' : loading[x[3]]
+          ? '<div class="empty-state"><strong>Yükleniyor…</strong>Bilgiler alınıyor.</div>'
+          : '<div class="empty-state">Şu an alınamadı; ↻ ile yenileyin.</div>';
+        return;
+      }
       try { x[1](d); } catch (e) {
-        if ($(x[0])) $(x[0]).innerHTML = '<div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>';
+        box.innerHTML = '<div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>';
       }
     });
     renderTiles(d);
@@ -698,10 +711,13 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       if (dot) dot.remove();
       return;
     }
+    var ld = d.loading || {}, wait = '<span class="wait">Yükleniyor…</span>';
     var ex = (d.exams && d.exams.rows) || [];
-    setTile('tsExam', ex.length ? '<b>' + ex.length + '</b> sınav · son: ' + esc(ex[0].title || '') : 'Henüz yayımlanmış sınav yok');
+    if (!d.exams) setTile('tsExam', ld.exams ? wait : 'Şu an alınamadı');
+    else setTile('tsExam', ex.length ? '<b>' + ex.length + '</b> sınav · son: ' + esc(ex[0].title || '') : 'Henüz yayımlanmış sınav yok');
     var k = d.kkt || {}, res = k.results || [], def = k.deficient || [];
-    setTile('tsKkt', res.length ? '<b>' + res.length + '</b> KKT' + (def.length ? ' · <b>' + def.length + '</b> eksik kazanım' : '')
+    if (!d.kkt) setTile('tsKkt', ld.rest ? wait : 'Şu an alınamadı');
+    else setTile('tsKkt', res.length ? '<b>' + res.length + '</b> KKT' + (def.length ? ' · <b>' + def.length + '</b> eksik kazanım' : '')
       : (def.length ? '<b>' + def.length + '</b> eksik kazanım' : 'Henüz KKT sonucu yok'));
     if (kt) {
       if (def.length) {
@@ -715,7 +731,8 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       : a && a.courses && a.courses.length ? '<b>' + a.courses.length + '</b> ders · KKT ve sınav soruları'
         : a ? 'Henüz sayılacak soru yok' : 'Şu an hazırlanamadı');
     var g = d.general || {}, topics = (g.topics || []).length, hw = (g.homework || []).length;
-    setTile('tsGeneral', topics ? '<b>' + topics + '</b> güncel konu' + (hw ? ' · <b>' + hw + '</b> derste ödev' : '')
+    if (!('general' in d)) setTile('tsGeneral', ld.rest ? wait : 'Şu an alınamadı');
+    else setTile('tsGeneral', topics ? '<b>' + topics + '</b> güncel konu' + (hw ? ' · <b>' + hw + '</b> derste ödev' : '')
       : (hw ? '<b>' + hw + '</b> derste ödev' : 'Güncel konu girilmemiş'));
     if (openSec) sheetHead();
   }
@@ -1147,33 +1164,73 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
 
   // ───────────────────────── veri alma ─────────────────────────
   var syncing = false, lastSync = 0;
+  // Üç istek aynı anda gider; her biri geldiği anda görünür (en hızlısı sınavlar):
+  //   'exams' → Sınav Sonuçları · 'rest' → KKT, Konu ve Ödevler, geç gelme · 'analysis' → Ana Kazanım Analizi
+  var PARTS = {
+    exams: ['exams', 'published'],
+    rest: ['kkt', 'general', 'late', 'report', 'weights'],
+    analysis: ['analysis']
+  };
   async function syncLive(force, manual) {
     var no = studentKey(state.activeNo), code = state.parentCode, session = sessionVersion;
     if (syncing || !state.sessionToken || !no) return;
     if (!force && !manual && Date.now() - lastSync < 15000) return;
     syncing = true;
     if ($('btnRefresh')) $('btnRefresh').classList.add('spin');
+    var key = cacheKey(), before = state.liveCache[key] ? JSON.parse(JSON.stringify(state.liveCache[key])) : null;
+    var d = state.liveCache[key] || { student: { no: no } };
+    d.loading = { exams: true, rest: true, analysis: true };
+    state.liveCache[key] = d;
+    renderLive();
+    var errors = [], authError = null;
+    function same() { return session === sessionVersion && code === state.parentCode && no === studentKey(state.activeNo); }
+    function one(part) {
+      return api({ action: 'parent_live', part: part, student_no: no, parent_code: code, force: !!manual }).then(function (r) {
+        if (!same()) return;
+        validateIdentity(r, no);
+        var cur = state.liveCache[key] || d;
+        // Eski sunucu ('exams'/'rest' bilmiyor) her şeyi tek yanıtta döndürür: hepsini al.
+        var fields = r.part === part ? PARTS[part] : PARTS.exams.concat(PARTS.rest, PARTS.analysis);
+        fields.forEach(function (f) { if (f in r) cur[f] = r[f]; });
+        if (r.student) cur.student = r.student;
+        if (r.index) cur.index = r.index;
+        if (part !== 'analysis' && (!cur.generated_at || r.generated_at > cur.generated_at)) cur.generated_at = r.generated_at;
+        if (r.part === 'analysis' || !r.part || r.part === 'all') cur.analysis_loading = false;
+        cur.loading[part] = false;
+        state.liveCache[key] = cur;
+        writeState();
+        if (cacheKey() === key) renderLive();
+      }).catch(function (e) {
+        if (!same()) return;
+        if (e && e.code === 'PARENT_AUTH') authError = e;
+        errors.push(e);
+        var cur = state.liveCache[key];
+        if (cur && cur.loading) {
+          cur.loading[part] = false;
+          if (part === 'analysis') cur.analysis_loading = false;
+          if (cacheKey() === key) renderLive();
+        }
+      });
+    }
     try {
-      // Önce sınavlar, KKT, güncel konu ve geç gelme (hızlı); analiz arkasından ayrı istekle gelir.
-      var d = await api({ action: 'parent_live', part: 'main', student_no: no, parent_code: code, force: !!manual });
+      d.analysis_loading = true;
+      // Sınavlar önce istenir; KKT ve analiz hemen ardından, beklemeden.
+      var jobs = [one('exams')];
+      jobs.push(new Promise(function (res) { setTimeout(function () { one('rest').then(res); }, 150); }));
+      jobs.push(new Promise(function (res) { setTimeout(function () { one('analysis').then(res); }, 300); }));
+      await Promise.all(jobs);
       lastSync = Date.now();
-      if (session !== sessionVersion || code !== state.parentCode || no !== studentKey(state.activeNo)) return;
-      validateIdentity(d, no);
-      var key = cacheKey(), before = state.liveCache[key];
-      if (d.analysis_pending) {
-        d.analysis = before && before.analysis ? before.analysis : null;   // yenisi gelene kadar son analiz
-        d.analysis_loading = true;
-      }
-      state.liveCache[key] = d;
-      writeState();
-      renderLive();
-      if (manual) log('Bilgiler yenilendi.', true);
-      else if (before && before.generated_at !== d.generated_at && changedVisible(before, d)) log('Yeni bilgi var — sayfa güncellendi.', true);
-      if (d.analysis_pending) loadAnalysis(no, code, session, key, !!manual);
+      if (!same()) return;
+      var now = state.liveCache[key];
+      if (now) { delete now.loading; now.analysis_loading = false; writeState(); renderLive(); }
+      if (authError) throw authError;
+      if (errors.length === 3) throw errors[0];
+      if (manual) log(errors.length ? 'Bazı bölümler alınamadı; biraz sonra yenileyin.' : 'Bilgiler yenilendi.', !errors.length);
+      else if (before && now && changedVisible(before, now)) log('Yeni bilgi var — sayfa güncellendi.', true);
     } catch (e) {
-      if (manual || !state.liveCache[cacheKey()]) {
+      if (manual || !(before && before.exams)) {
         log(e.message || String(e), false);
-        if (!state.liveCache[cacheKey()] && studentKey(state.activeNo) === no) {
+        if (!(before && before.exams) && studentKey(state.activeNo) === no) {
           ['examCard', 'kktCard', 'analysisCard', 'generalCard'].forEach(function (id) {
             if ($(id)) $(id).innerHTML = '<div class="empty-state"><strong>Gösterilemedi</strong>' + esc(e.message || String(e)) + '</div>';
           });
@@ -1183,22 +1240,6 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       syncing = false;
       if ($('btnRefresh')) $('btnRefresh').classList.remove('spin');
     }
-  }
-  // «Ana Kazanım Sınav ve KKT Soru Analizi»: sayfa açıldıktan sonra arka planda.
-  async function loadAnalysis(no, code, session, key, manual) {
-    var a = null, failed = false;
-    try { a = await api({ action: 'parent_live', part: 'analysis', student_no: no, parent_code: code, force: manual }); }
-    catch (e) { failed = true; }
-    if (session !== sessionVersion || code !== state.parentCode || no !== studentKey(state.activeNo)) return;
-    var d = state.liveCache[key];
-    if (!d) return;
-    if (!failed) {
-      try { validateIdentity(a, no); } catch (e2) { failed = true; }
-    }
-    if (!failed) d.analysis = a.analysis || null;
-    d.analysis_loading = false;
-    writeState();
-    if (cacheKey() === key) { renderAnalysis(d); renderTiles(d); }
   }
   function changedVisible(a, b) {
     function strip(x) { return JSON.stringify([x.late, x.exams, x.kkt, x.analysis, x.general]); }
