@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="471021e7ca8f">
+<meta name="vz-build" content="94bad9ab2100">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -251,24 +251,28 @@ body.land .ex-table-wrap{display:block}
 .ga-note{font-style:italic;font-size:.74rem}
 @media (prefers-color-scheme: dark){.ga-course,.ga-head{background:transparent}.ga-head.on{background:#ffffff10}.ga-row.cur{background:#3a2a10}}
 
-/* Bölüm düğmeleri: satırda iki kare */
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+/* Bölüm düğmeleri: satırda üç küçük kare */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;
-  aspect-ratio:1/1;min-height:0;width:100%;margin:0;padding:14px;text-align:left;border-radius:20px;
-  background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px #173d620d,0 8px 20px #173d6212;
-  font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .18s ease}
-.tile:active{transform:scale(.965);box-shadow:0 1px 2px #173d620d,0 3px 10px #173d6212}
-.tile-ic{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  aspect-ratio:1/1;min-height:0;width:100%;margin:0;padding:10px 10px 9px;text-align:left;border-radius:16px;overflow:hidden;
+  background:#fff;color:var(--ink);border:1px solid #dfe7ee;box-shadow:0 1px 1px #173d620a,0 4px 14px #173d620d;
+  font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc);opacity:.85}
+.tile:active{transform:scale(.955);box-shadow:0 1px 1px #173d620a,0 2px 6px #173d620d}
+@media (hover:hover){.tile:hover{border-color:color-mix(in srgb,var(--acc) 35%,#dfe7ee);box-shadow:0 2px 4px #173d620d,0 10px 24px #173d6214}}
+.tile-ic{position:absolute;top:12px;left:10px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
   color:var(--acc);background:color-mix(in srgb,var(--acc) 11%,#fff)}
-.tile-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile-go{position:absolute;top:14px;right:14px;color:#b6c2ce;font-size:1.35rem;line-height:1}
-.tile-t{font-weight:800;font-size:.98rem;color:var(--navy);line-height:1.2}
-.tile-s{font-size:.74rem;color:var(--muted);line-height:1.35;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile-go{position:absolute;top:13px;right:9px;color:#c3ced8;font-size:1.05rem;line-height:1}
+.tile-t{font-weight:800;font-size:.78rem;color:var(--navy);line-height:1.26;padding-top:1px;letter-spacing:-.005em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile-s{font-size:.64rem;color:var(--muted);line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile-s b{color:var(--ink);font-weight:800}
-.tile-s .wait::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
-.tile-dot{position:absolute;top:12px;right:34px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
-.tiles.enter .tile{animation:tileIn .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 55ms)}
-@keyframes tileIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.tile-s .wait::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:5px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
+.tile-dot{position:absolute;top:10px;right:22px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.6rem;font-weight:800;display:grid;place-items:center}
+.tiles.enter .tile{animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes tileIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:340px){.tiles{gap:7px}.tile{padding:8px}.tile-ic{width:28px;height:28px;top:9px;left:8px}.tile-t{font-size:.72rem}.tile-s{font-size:.6rem}}
 @keyframes pulse{50%{opacity:.25}}
 
 /* Bölüm sayfası: sağdan kayarak açılır */
@@ -276,9 +280,21 @@ body.land .ex-table-wrap{display:block}
   transform:translateX(100%);visibility:hidden;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s linear .34s;
   box-shadow:-12px 0 30px #0002}
 .sheet.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s}
+/* Dokunulan kareden büyüyerek açılış (destekleyen tarayıcılarda); kapanırken kareye döner */
+.sheet.zoom{transform:none;box-shadow:none;
+  -webkit-clip-path:inset(var(--zt) var(--zr) var(--zb) var(--zl) round 16px);clip-path:inset(var(--zt) var(--zr) var(--zb) var(--zl) round 16px);
+  transition:clip-path .42s cubic-bezier(.32,.72,.2,1),-webkit-clip-path .42s cubic-bezier(.32,.72,.2,1),visibility 0s linear .42s}
+.sheet.zoom.open{-webkit-clip-path:inset(0 0 0 0 round 0);clip-path:inset(0 0 0 0 round 0);
+  transition:clip-path .46s cubic-bezier(.32,.72,.2,1),-webkit-clip-path .46s cubic-bezier(.32,.72,.2,1),visibility 0s}
+.sheet.zoom .sheet-bar,.sheet.zoom .sheet-body{opacity:0;transition:opacity .16s ease}
+.sheet.zoom.open .sheet-bar,.sheet.zoom.open .sheet-body{opacity:1;transition:opacity .22s ease .12s}
+.sheet.open .sheet-body>.card.on{animation:secUp .5s cubic-bezier(.2,.8,.2,1) both .16s}
+@keyframes secUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .sheet-bar{display:flex;align-items:center;gap:6px;padding:10px max(10px,env(safe-area-inset-left));
   padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(135deg,#173d62,#2a5f8f);color:#fff;
   box-shadow:0 4px 16px #173d6230;flex:0 0 auto}
+@supports (background:color-mix(in srgb,red 10%,#fff)){
+  .sheet.zoom .sheet-bar{background:linear-gradient(135deg,color-mix(in srgb,var(--sacc,#2a5f8f) 62%,#0f2a44),var(--sacc,#2a5f8f))}}
 .sheet-back{width:42px;min-height:42px;height:42px;padding:0;margin:0;border-radius:12px;background:#ffffff1f;color:#fff;
   display:grid;place-items:center;flex:0 0 auto}
 .sheet-back:focus{outline:none}.sheet-back:focus-visible{outline:2px solid #ffffffa0;outline-offset:2px}
@@ -296,10 +312,10 @@ body.land .ex-table-wrap{display:block}
 @keyframes secIn{from{opacity:0}to{opacity:1}}
 body.sheet-open{overflow:hidden}
 body.land .sheet-body>.card{max-width:980px}
-body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
-@media (orientation:landscape) and (min-width:480px){.sheet-body>.card{max-width:980px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.tile,.sheet,.sheet.open{transition:none}.tiles.enter .tile,.sheet-body>.card,.tile-s .wait::before{animation:none}}
-@supports not (aspect-ratio:1/1){.tile{min-height:160px}}
+body.land .tiles{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));max-width:980px}
+@media (orientation:landscape) and (min-width:480px){.sheet-body>.card{max-width:980px}.tiles{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}}
+@media (prefers-reduced-motion:reduce){.tile,.sheet,.sheet.open{transition:none}.tiles.enter .tile,.sheet-body>.card,.sheet.open .sheet-body>.card.on,.tile-s .wait::before{animation:none}}
+@supports not (aspect-ratio:1/1){.tile{min-height:112px}}
 /* Gelişim Grafikleri */
 .gr-box{border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin:0 0 12px}
 .gr-box h3{margin:0;font-size:.92rem;color:var(--navy)}
@@ -380,13 +396,21 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
             <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5.5" width="3" height="12.5" rx="1"/><rect x="15.5" y="13.5" width="3" height="4.5" rx="1"/></svg></span>
             <span class="tile-t">Ana Kazanım Analizi</span><span class="tile-s" id="tsAnalysis"></span><span class="tile-go">›</span>
           </button>
-          <button type="button" class="tile" data-sec="generalCard" style="--acc:#6b4fa8;--i:3">
-            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M4.5 5.5a2 2 0 0 1 2-2h12v15h-12a2 2 0 0 0-2 2z"/><path d="M4.5 20.5v-15"/><path d="M8.5 7.5h6.5M8.5 11h6.5"/></svg></span>
-            <span class="tile-t">Konu ve Ödevler</span><span class="tile-s" id="tsGeneral"></span><span class="tile-go">›</span>
-          </button>
-          <button type="button" class="tile" data-sec="growthCard" style="--acc:#0f7c86;--i:4">
+          <button type="button" class="tile" data-sec="growthCard" style="--acc:#0f7c86;--i:3">
             <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17M3.5 20.5v-16"/><path d="M6.5 16l4-4.5 3.2 2.6 5.3-6.6"/><path d="M15.5 7.5h3.5V11"/></svg></span>
             <span class="tile-t">Gelişim Grafikleri</span><span class="tile-s" id="tsGrowth"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="topicsCard" style="--acc:#6b4fa8;--i:4">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M4.5 5.5a2 2 0 0 1 2-2h12v15h-12a2 2 0 0 0-2 2z"/><path d="M4.5 20.5v-15"/><path d="M8.5 7.5h6.5M8.5 11h6.5"/></svg></span>
+            <span class="tile-t">Güncel Konular</span><span class="tile-s" id="tsTopics"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="homeworkCard" style="--acc:#b5522b;--i:5">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M8.5 11.5l1.6 1.6 2.6-3M8.5 16.5l1.6 1.6 2.6-3M14.5 11.5h1.5M14.5 16.5h1.5"/></svg></span>
+            <span class="tile-t">Ödev ve Ek Görev</span><span class="tile-s" id="tsHomework"></span><span class="tile-go">›</span>
+          </button>
+          <button type="button" class="tile" data-sec="studyCard" style="--acc:#3a6ea5;--i:6">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9.5" r="2.3"/><path d="M3.5 19.5a5 5 0 0 1 10 0M13.5 19.5a4 4 0 0 1 7 -2.5"/></svg></span>
+            <span class="tile-t">Öğretmen Çalışması</span><span class="tile-s" id="tsStudy"></span><span class="tile-go">›</span>
           </button>
         </nav>
       </div>
@@ -409,7 +433,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       <section class="card sec-card" id="examCard"></section>
       <section class="card sec-card" id="kktCard"></section>
       <section class="card sec-card" id="analysisCard"></section>
-      <section class="card sec-card" id="generalCard"></section>
+      <section class="card sec-card" id="topicsCard"></section>
+      <section class="card sec-card" id="homeworkCard"></section>
+      <section class="card sec-card" id="studyCard"></section>
       <section class="card sec-card" id="growthCard"></section>
     </div>
   </div>
@@ -487,7 +513,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     state = emptyState();
     ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false };
     try { localStorage.removeItem(KEY); } catch (e) {}
-    ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'generalCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
+    ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
   }
 
   // Cihaz kimliği çıkışta silinmez; kod bu cihaza bağlanır.
@@ -686,7 +712,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (!d) {
       $('indexNotice').innerHTML = '';
       $('lateBox').innerHTML = '';
-      ['examCard', 'kktCard', 'analysisCard', 'generalCard'].forEach(function (id) {
+      ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard'].forEach(function (id) {
         $(id).innerHTML = '<div class="empty-state"><strong>Yükleniyor…</strong>Bilgiler alınıyor.</div>';
       });
       renderTiles(null);
@@ -698,18 +724,19 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     // Bir bölüm çizilemezse (beklenmeyen veri) diğerleri yine görünsün.
     var loading = d.loading || {};
     [['lateBox', renderLate, 'late', 'rest'], ['examCard', renderExams, 'exams', 'exams'], ['kktCard', renderKkt, 'kkt', 'rest'],
-      ['analysisCard', renderAnalysis, '', 'analysis'], ['generalCard', renderGeneral, 'general', 'rest'],
+      ['analysisCard', renderAnalysis, '', 'analysis'], [GEN_CARDS, renderGeneral, 'general', 'rest'],
       ['growthCard', renderGrowth, '', 'exams']].forEach(function (x) {
-      var box = $(x[0]);
-      if (!box) return;
+      var boxes = [].concat(x[0]).map(function (id) { return $(id); }).filter(Boolean);
+      if (!boxes.length) return;
+      function fill(html) { boxes.forEach(function (b) { b.innerHTML = html; }); }
       if (x[2] && !(x[2] in d)) {
-        box.innerHTML = x[0] === 'lateBox' ? '' : loading[x[3]]
+        fill(x[0] === 'lateBox' ? '' : loading[x[3]]
           ? '<div class="empty-state"><strong>Yükleniyor…</strong>Bilgiler alınıyor.</div>'
-          : '<div class="empty-state">Şu an alınamadı; ↻ ile yenileyin.</div>';
+          : '<div class="empty-state">Şu an alınamadı; ↻ ile yenileyin.</div>');
         return;
       }
       try { x[1](d); } catch (e) {
-        box.innerHTML = '<div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>';
+        fill('<div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>');
       }
     });
     renderTiles(d);
@@ -717,8 +744,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
 
   // ───────── Bölüm düğmeleri ve bölüm sayfası (sağdan kayar) ─────────
   var SECTIONS = { examCard: 'Sınav Sonuçları', kktCard: 'KKT · Konu Kavrama Testleri',
-    analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', generalCard: 'Güncel Konular ve Ödevler',
-    growthCard: 'Gelişim Grafikleri' };
+    analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', growthCard: 'Gelişim Grafikleri',
+    topicsCard: 'Güncel İşlenen Konular', homeworkCard: 'Ödev · Kontrol · Ek Görev',
+    studyCard: 'Öğretmen–Öğrenci Çalışması' };
   var openSec = '', animatedFor = '';
   function animateTiles() {
     var key = cacheKey(), box = $('tiles');
@@ -732,12 +760,14 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   function setTile(id, html) { var el = $(id); if (el) el.innerHTML = html; }
   function renderTiles(d) {
     var guest = !!(d && d.student && d.student.guest);
-    var gt = document.querySelector('.tile[data-sec="generalCard"]');
-    if (gt) gt.hidden = guest;
-    if (guest && openSec === 'generalCard') closeSheet();
+    GEN_CARDS.forEach(function (id) {
+      var gt = document.querySelector('.tile[data-sec="' + id + '"]');
+      if (gt) gt.hidden = guest;
+    });
+    if (guest && GEN_CARDS.indexOf(openSec) >= 0) closeSheet();
     var kt = document.querySelector('.tile[data-sec="kktCard"]'), dot = kt && kt.querySelector('.tile-dot');
     if (!d) {
-      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsGeneral', 'tsGrowth'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
+      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsTopics', 'tsHomework', 'tsStudy', 'tsGrowth'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
       if (dot) dot.remove();
       return;
     }
@@ -760,10 +790,16 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     setTile('tsAnalysis', !a && d.analysis_loading ? '<span class="wait">Hazırlanıyor…</span>'
       : a && a.courses && a.courses.length ? '<b>' + a.courses.length + '</b> ders · KKT ve sınav soruları'
         : a ? 'Henüz sayılacak soru yok' : 'Şu an hazırlanamadı');
-    var g = d.general || {}, topics = (g.topics || []).length, hw = (g.homework || []).length;
-    if (!('general' in d)) setTile('tsGeneral', ld.rest ? wait : 'Şu an alınamadı');
-    else setTile('tsGeneral', topics ? '<b>' + topics + '</b> güncel konu' + (hw ? ' · <b>' + hw + '</b> derste ödev' : '')
-      : (hw ? '<b>' + hw + '</b> derste ödev' : 'Güncel konu girilmemiş'));
+    var g = d.general || {}, topics = (g.topics || []).length, hw = g.homework || [], acts = g.activities || [];
+    if (!('general' in d)) {
+      ['tsTopics', 'tsHomework', 'tsStudy'].forEach(function (id) { setTile(id, ld.rest ? wait : 'Şu an alınamadı'); });
+    } else {
+      var tasks = 0;
+      hw.forEach(function (c) { tasks += (c.tasks || []).length; });
+      setTile('tsTopics', topics ? '<b>' + topics + '</b> derste güncel konu' : 'Güncel konu girilmemiş');
+      setTile('tsHomework', hw.length ? '<b>' + hw.length + '</b> ders' + (tasks ? ' · <b>' + tasks + '</b> ek görev' : '') : 'Henüz işaret yok');
+      setTile('tsStudy', acts.length ? '<b>' + acts.length + '</b> çalışma' + (acts[0].date ? ' · son: ' + esc(acts[0].date) : '') : 'Henüz çalışma yok');
+    }
     if (!d.exams) setTile('tsGrowth', ld.exams ? wait : 'Şu an alınamadı');
     else { try { setTile('tsGrowth', growthTile(d)); } catch (e) { setTile('tsGrowth', 'Net, sıra ve kazanım grafikleri'); } }
     if (openSec) sheetHead();
@@ -775,6 +811,28 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     $('sheetTitle').textContent = SECTIONS[openSec] || '';
     $('sheetSub').innerHTML = esc(name) + (h2 ? ' ' + h2.outerHTML : '');
   }
+  // Bölüm, dokunulan kareden büyüyerek açılır ve kapanırken o kareye döner (başlık çubuğu karenin renginde).
+  var ZOOM = (function () {
+    try {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      return !!(window.CSS && CSS.supports && (CSS.supports('clip-path', 'inset(1px 2px 3px 4px round 8px)') ||
+        CSS.supports('-webkit-clip-path', 'inset(1px 2px 3px 4px round 8px)')));
+    } catch (e) { return false; }
+  })();
+  function sheetFrom(id) {
+    var sh = $('sheet'), t = document.querySelector('.tile[data-sec="' + id + '"]');
+    if (!t || t.hidden) return false;
+    var r = t.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    if (!r.width || r.bottom < 0 || r.top > H) return false;
+    sh.style.setProperty('--zt', Math.max(0, r.top) + 'px');
+    sh.style.setProperty('--zr', Math.max(0, W - r.right) + 'px');
+    sh.style.setProperty('--zb', Math.max(0, H - r.bottom) + 'px');
+    sh.style.setProperty('--zl', Math.max(0, r.left) + 'px');
+    var acc = '';
+    try { acc = getComputedStyle(t).getPropertyValue('--acc').trim(); } catch (e) {}
+    if (acc) sh.style.setProperty('--sacc', acc); else sh.style.removeProperty('--sacc');
+    return true;
+  }
   function openSheet(id) {
     if (!SECTIONS[id]) return;
     Object.keys(SECTIONS).forEach(function (k) { $(k).classList.toggle('on', k === id); });
@@ -782,6 +840,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     sheetHead();
     $('sheetBody').scrollTop = 0;
     var sh = $('sheet');
+    var zoom = ZOOM && sheetFrom(id);
+    sh.classList.toggle('zoom', zoom);
+    if (zoom) void sh.offsetWidth;   // başlangıç (kare) hâli çizilsin, sonra büyüsün
     sh.setAttribute('aria-hidden', 'false');
     sh.classList.add('open');
     document.body.classList.add('sheet-open');
@@ -790,8 +851,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   }
   function closeSheet() {
     if (!openSec) return;
-    openSec = '';
     var sh = $('sheet');
+    if (sh.classList.contains('zoom') && !sheetFrom(openSec)) sh.classList.remove('zoom');
+    openSec = '';
     sh.classList.remove('open');
     sh.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('sheet-open');
@@ -1389,21 +1451,21 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   }
   var MARK_NOTE = '<p class="muted sm marknote"><b class="tk y">✔</b> yapıldı / kontrol edildi (yanında tarih ve öğretmen parafı) · ' +
     '<b class="tk p">✔</b> %… kısmen · <b class="tk g">!</b> görüşüldü, yapmıyor · <b class="tk n">—</b> henüz yok</p>';
+  // Konu ve Ödevler üç ayrı bölüm: Güncel Konular · Ödev/Kontrol/Ek Görev · Öğretmen–Öğrenci Çalışması
+  var GEN_CARDS = ['topicsCard', 'homeworkCard', 'studyCard'];
   function renderGeneral(d) {
-    var card = $('generalCard');
-    // Misafir öğrenci: güncel konu, ödev ve öğretmen çalışması bölümü yok.
-    card.hidden = !!(d.student && d.student.guest);
-    if (card.hidden) { card.innerHTML = ''; return; }
-    var g = d.general || { topics: [], homework: [], activities: [] };
-    var html = '<h2>Genel Bilgiler ' + srcBadge(g.src, d) + '</h2>';
-    html += '<div class="sec">GÜNCEL İŞLENEN KONULAR</div>';
-    html += (g.topics || []).length ? '<div class="list">' + g.topics.map(function (t) {
+    // Misafir öğrenci: güncel konu, ödev ve öğretmen çalışması bölümleri yok.
+    var guest = !!(d.student && d.student.guest);
+    GEN_CARDS.forEach(function (id) { var c = $(id); c.hidden = guest; if (guest) c.innerHTML = ''; });
+    if (guest) return;
+    var g = d.general || { topics: [], homework: [], activities: [] }, badge = srcBadge(g.src, d);
+    $('topicsCard').innerHTML = '<h2>Güncel İşlenen Konular ' + badge + '</h2>' + ((g.topics || []).length ? '<div class="list">' + g.topics.map(function (t) {
       return '<div class="it"><div>' + esc(t.label) + '<small>' + esc(t.teacher || '') + '</small></div>' +
         '<div style="text-align:right">' + esc(t.topic) + '<small>' + esc(t.date || '') + '</small></div></div>';
-    }).join('') + '</div>' : '<p class="muted sm">Güncel konu girilmemiş.</p>';
+    }).join('') + '</div>' : '<p class="muted sm">Güncel konu girilmemiş.</p>');
     // Veli «Ödev / Kontrol»u anlamıyordu: kimin yaptığı başlıkta yazar (iki satır; konu sütunu daralmasın).
     var HW_HEAD = '<span class="h">Rehberlik</span><span class="h">Öğretmen</span>';
-    html += '<div class="sec">DERS DERS ÖĞRENCİ ÖDEV · ÖĞRETMEN KONTROL · EK GÖREV</div>';
+    var html = '<h2>Ödev · Kontrol · Ek Görev ' + badge + '</h2>';
     if ((g.homework || []).length) html += MARK_NOTE;
     html += (g.homework || []).length ? g.homework.map(function (c, i) {
       var b = '<div class="hw"><span class="h">Konu</span>' + HW_HEAD +
@@ -1427,13 +1489,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       var sum = c.topic_count + ' konu · ' + c.homework_count + ' rehberlik işareti' + ((c.tasks || []).length ? ' · ' + c.tasks.length + ' ek görev' : '');
       return '<details class="acc"' + (i === 0 ? ' open' : '') + '><summary>' + esc(c.label) + ' <span class="muted sm">' + esc(sum) + '</span></summary><div class="body">' + b + '</div></details>';
     }).join('') : '<p class="muted sm">Henüz Rehberlik veya Öğretmen işareti yok.</p>';
-    html += '<div class="sec">ÖĞRETMEN–ÖĞRENCİ ÇALIŞMASI</div>';
+    $('homeworkCard').innerHTML = html;
     var acts = g.activities || [], shown = ui.actMore ? acts : acts.slice(0, 8);
-    html += acts.length ? '<div class="list">' + shown.map(function (a) {
+    $('studyCard').innerHTML = '<h2>Öğretmen–Öğrenci Çalışması ' + badge + '</h2>' + (acts.length ? '<div class="list">' + shown.map(function (a) {
       return '<div class="it"><div>' + esc(a.text) + '<small>' + esc([a.label, a.teacher].filter(Boolean).join(' · ')) + '</small></div><small>' + esc(a.date || '') + '</small></div>';
     }).join('') + '</div>' + (acts.length > shown.length ? '<button type="button" class="secondary" id="btnActMore">Tümünü göster (' + acts.length + ')</button>' : '')
-      : '<p class="muted sm">Henüz öğretmen çalışması girilmemiş.</p>';
-    card.innerHTML = html;
+      : '<p class="muted sm">Henüz öğretmen çalışması girilmemiş.</p>');
     if ($('btnActMore')) $('btnActMore').addEventListener('click', function () { ui.actMore = true; renderGeneral(d); });
   }
 
@@ -1506,7 +1567,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       if (manual || !(before && before.exams)) {
         log(e.message || String(e), false);
         if (!(before && before.exams) && studentKey(state.activeNo) === no) {
-          ['examCard', 'kktCard', 'analysisCard', 'generalCard'].forEach(function (id) {
+          ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard'].forEach(function (id) {
             if ($(id)) $(id).innerHTML = '<div class="empty-state"><strong>Gösterilemedi</strong>' + esc(e.message || String(e)) + '</div>';
           });
         }
