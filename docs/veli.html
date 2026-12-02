@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="f6b5d1ef2195">
+<meta name="vz-build" content="471021e7ca8f">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -300,6 +300,29 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
 @media (orientation:landscape) and (min-width:480px){.sheet-body>.card{max-width:980px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.tile,.sheet,.sheet.open{transition:none}.tiles.enter .tile,.sheet-body>.card,.tile-s .wait::before{animation:none}}
 @supports not (aspect-ratio:1/1){.tile{min-height:160px}}
+/* Gelişim Grafikleri */
+.gr-box{border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin:0 0 12px}
+.gr-box h3{margin:0;font-size:.92rem;color:var(--navy)}
+.gr-say{margin:3px 0 8px;font-size:.8rem;color:var(--muted);line-height:1.4}.gr-say b{color:var(--ink)}
+.gr-say.up{color:var(--green)}.gr-say.down{color:var(--red)}.gr-say small{color:var(--muted)}
+.gr-note{margin:6px 0 0;font-size:.7rem;color:var(--muted)}
+.gr-sub{margin:8px 0 4px;font-size:.72rem;color:var(--muted);font-weight:700}
+svg.gr{width:100%;height:auto;display:block;overflow:visible}
+.gr-grid{stroke:var(--line);stroke-width:1}
+.gr-tx{fill:var(--muted);font-size:10.5px}
+.gr-val{fill:var(--ink);font-size:11px;font-weight:800}
+.gr-dot{stroke:var(--white);stroke-width:1.5}
+.gr-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.72rem;color:var(--muted);margin-top:6px}
+.gr-leg i{display:inline-block;width:16px;height:0;border-top:2.5px solid var(--c);vertical-align:3px;margin-right:5px}
+.gr-leg i.dash{border-top-style:dashed}
+.gr-bars{display:grid;grid-template-columns:minmax(0,1fr) 84px 36px;gap:6px 8px;align-items:center;font-size:.76rem}
+.gr-bars .nm{color:var(--ink);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gr-bars .nm small{color:var(--muted)}
+.gr-bars .tr{height:9px;border-radius:5px;background:#e9eff4;overflow:hidden}
+.gr-bars .tr i{display:block;height:100%;border-radius:0 5px 5px 0}
+.gr-bars .pc{text-align:right;font-variant-numeric:tabular-nums}
+.wait-tx{color:var(--muted)}
+@media (prefers-color-scheme: dark){.gr-bars .tr{background:#ffffff1c}}
 @supports not (background:color-mix(in srgb,red 10%,#fff)){.tile-ic{background:#eef4f8}}
 </style>
 </head>
@@ -361,6 +384,10 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
             <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M4.5 5.5a2 2 0 0 1 2-2h12v15h-12a2 2 0 0 0-2 2z"/><path d="M4.5 20.5v-15"/><path d="M8.5 7.5h6.5M8.5 11h6.5"/></svg></span>
             <span class="tile-t">Konu ve Ödevler</span><span class="tile-s" id="tsGeneral"></span><span class="tile-go">›</span>
           </button>
+          <button type="button" class="tile" data-sec="growthCard" style="--acc:#0f7c86;--i:4">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17M3.5 20.5v-16"/><path d="M6.5 16l4-4.5 3.2 2.6 5.3-6.6"/><path d="M15.5 7.5h3.5V11"/></svg></span>
+            <span class="tile-t">Gelişim Grafikleri</span><span class="tile-s" id="tsGrowth"></span><span class="tile-go">›</span>
+          </button>
         </nav>
       </div>
 
@@ -383,6 +410,7 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
       <section class="card sec-card" id="kktCard"></section>
       <section class="card sec-card" id="analysisCard"></section>
       <section class="card sec-card" id="generalCard"></section>
+      <section class="card sec-card" id="growthCard"></section>
     </div>
   </div>
 
@@ -670,7 +698,8 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
     // Bir bölüm çizilemezse (beklenmeyen veri) diğerleri yine görünsün.
     var loading = d.loading || {};
     [['lateBox', renderLate, 'late', 'rest'], ['examCard', renderExams, 'exams', 'exams'], ['kktCard', renderKkt, 'kkt', 'rest'],
-      ['analysisCard', renderAnalysis, '', 'analysis'], ['generalCard', renderGeneral, 'general', 'rest']].forEach(function (x) {
+      ['analysisCard', renderAnalysis, '', 'analysis'], ['generalCard', renderGeneral, 'general', 'rest'],
+      ['growthCard', renderGrowth, '', 'exams']].forEach(function (x) {
       var box = $(x[0]);
       if (!box) return;
       if (x[2] && !(x[2] in d)) {
@@ -688,7 +717,8 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
 
   // ───────── Bölüm düğmeleri ve bölüm sayfası (sağdan kayar) ─────────
   var SECTIONS = { examCard: 'Sınav Sonuçları', kktCard: 'KKT · Konu Kavrama Testleri',
-    analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', generalCard: 'Güncel Konular ve Ödevler' };
+    analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', generalCard: 'Güncel Konular ve Ödevler',
+    growthCard: 'Gelişim Grafikleri' };
   var openSec = '', animatedFor = '';
   function animateTiles() {
     var key = cacheKey(), box = $('tiles');
@@ -707,7 +737,7 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
     if (guest && openSec === 'generalCard') closeSheet();
     var kt = document.querySelector('.tile[data-sec="kktCard"]'), dot = kt && kt.querySelector('.tile-dot');
     if (!d) {
-      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsGeneral'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
+      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsGeneral', 'tsGrowth'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
       if (dot) dot.remove();
       return;
     }
@@ -734,6 +764,8 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
     if (!('general' in d)) setTile('tsGeneral', ld.rest ? wait : 'Şu an alınamadı');
     else setTile('tsGeneral', topics ? '<b>' + topics + '</b> güncel konu' + (hw ? ' · <b>' + hw + '</b> derste ödev' : '')
       : (hw ? '<b>' + hw + '</b> derste ödev' : 'Güncel konu girilmemiş'));
+    if (!d.exams) setTile('tsGrowth', ld.exams ? wait : 'Şu an alınamadı');
+    else { try { setTile('tsGrowth', growthTile(d)); } catch (e) { setTile('tsGrowth', 'Net, sıra ve kazanım grafikleri'); } }
     if (openSec) sheetHead();
   }
   function sheetHead() {
@@ -1099,6 +1131,249 @@ body.land .tiles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px}
     Array.prototype.forEach.call(card.querySelectorAll('[data-ga]'), function (b) {
       b.addEventListener('click', function () { var k = b.getAttribute('data-ga'); ui.gaOpen[k] = !ui.gaOpen[k]; renderAnalysis(d); });
     });
+  }
+
+  // ── Gelişim Grafikleri: sayfanın zaten aldığı sınav, KKT ve analiz verisinden telefonda SVG çizilir (sunucuya ek istek yok) ──
+  function gNum(v) {
+    var n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.'));
+    return isFinite(n) ? n : null;
+  }
+  function gFmt(n) { return String(Math.round(Math.abs(n) * 10) / 10).replace('.', ','); }
+  function gShort(s) { var p = String(s || '').trim().split(/\s+/); return p.length >= 2 ? p[0] + ' ' + p[1] : String(s || ''); }
+  function gKind(ex) {
+    var m = /(^|[^A-Za-z])(TYT|AYT|YDT|LGS)(?![A-Za-z])/i.exec(ex.title || '');
+    return m ? m[2].toUpperCase() : '#' + (ex.subjects || []).map(function (s) { return s.name; }).join('|');
+  }
+  // Sınavlar türe göre (başlıktaki TYT/AYT…, yoksa ders listesi) seriler; her seri eskiden yeniye. İlk seri en son girilen tür.
+  function growthSeries(rows) {
+    var by = {}, order = [];
+    rows.forEach(function (ex) {
+      var k = gKind(ex);
+      if (!by[k]) { by[k] = []; order.push(k); }
+      by[k].push(ex);
+    });
+    return order.map(function (k) {
+      var list = by[k].slice().reverse(), names = (list[list.length - 1].subjects || []).map(function (s) { return s.name; });
+      var label = k.charAt(0) !== '#' ? k + ' toplam net' : order.length === 1 ? 'Toplam net'
+        : names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '') + ' sınavları';
+      return { key: k, label: label, list: list };
+    });
+  }
+  // Çizgi grafik: series [{vals, color, dash, end}] (null boşluk); invert: küçük değer üstte (sıra).
+  function lineSvg(labels, series, opt) {
+    opt = opt || {};
+    var W = 320, H = opt.h || 150, L = 30, R = 50, T = 12, B = 22, all = [];
+    series.forEach(function (s) { s.vals.forEach(function (v) { if (v != null) all.push(v); }); });
+    if (!all.length) return '';
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (opt.floor != null) lo = Math.min(lo, opt.floor);
+    if (hi - lo < 1) { hi += 1; lo -= opt.invert ? 0 : 1; }
+    var pad = (hi - lo) * 0.12; hi += pad; lo = opt.invert ? Math.max(1, lo - pad) : lo - pad;
+    var n = labels.length;
+    function x(i) { return n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1); }
+    function y(v) { var f = (v - lo) / (hi - lo); return opt.invert ? T + f * (H - T - B) : H - B - f * (H - T - B); }
+    var svg = '<svg class="gr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.aria || '') + '">';
+    [lo, (lo + hi) / 2, hi].forEach(function (v) {
+      var yy = y(v);
+      svg += '<line class="gr-grid" x1="' + L + '" x2="' + (W - R + 6) + '" y1="' + yy + '" y2="' + yy + '"/>' +
+        '<text class="gr-tx" x="' + (L - 5) + '" y="' + (yy + 3.5) + '" text-anchor="end">' + Math.round(v) + '</text>';
+    });
+    var step = Math.max(1, Math.ceil(n / 5));
+    labels.forEach(function (lb, i) {
+      if (i % step && i !== n - 1) return;
+      svg += '<text class="gr-tx" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(lb) + '</text>';
+    });
+    var ends = [];
+    series.forEach(function (s) {
+      var seg = [];
+      function flush() {
+        if (seg.length > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.dash ? 1.8 : 2.4) + '"' +
+          (s.dash ? ' stroke-dasharray="5 4"' : '') + ' stroke-linejoin="round" stroke-linecap="round" points="' + seg.join(' ') + '"/>';
+        seg = [];
+      }
+      s.vals.forEach(function (v, i) {
+        if (v == null) { flush(); return; }
+        seg.push(x(i).toFixed(1) + ',' + y(v).toFixed(1));
+        if (!s.dash) svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (i === n - 1 ? 4.5 : 2.6) +
+          '" fill="' + s.color + '" class="gr-dot"/>';
+      });
+      flush();
+      var only = s.vals.filter(function (v) { return v != null; });
+      if (s.dash && only.length === 1) {
+        var oi = s.vals.indexOf(only[0]);
+        svg += '<circle cx="' + x(oi).toFixed(1) + '" cy="' + y(only[0]).toFixed(1) + '" r="3" fill="' + s.color + '"/>';
+      }
+      for (var i = s.vals.length - 1; i >= 0; i--) if (s.vals[i] != null) { ends.push({ i: i, v: s.vals[i], s: s }); break; }
+    });
+    // Son değer etiketleri (üst üste binmesin)
+    ends.sort(function (a, b) { return y(a.v) - y(b.v); });
+    var lastY = -99;
+    ends.forEach(function (e) {
+      var yy = Math.max(y(e.v) + 4, lastY + 13); lastY = yy;
+      svg += '<text class="' + (e.s.dash ? 'gr-tx' : 'gr-val') + '" x="' + (x(e.i) + 8) + '" y="' + yy + '">' + esc(e.s.end(e.v)) + '</text>';
+    });
+    return svg + '</svg>';
+  }
+  function grLegend(items) {
+    return '<div class="gr-leg">' + items.map(function (it) {
+      return '<span><i class="' + (it.dash ? 'dash' : '') + '" style="--c:' + it.color + '"></i>' + esc(it.label) + '</span>';
+    }).join('') + '</div>';
+  }
+  function grBox(title, say, tone, body) {
+    return '<div class="gr-box"><h3>' + esc(title) + '</h3>' + (say ? '<p class="gr-say ' + (tone || '') + '">' + say + '</p>' : '') + body + '</div>';
+  }
+  function grBars(items) {   // [{name, sub, pct}]
+    return '<div class="gr-bars">' + items.map(function (it) {
+      var c = it.pct >= 70 ? 'var(--green)' : it.pct < 50 ? 'var(--red)' : 'var(--amber)';
+      return '<span class="nm" title="' + esc(it.name) + '">' + esc(it.name) + (it.sub ? ' <small>' + esc(it.sub) + '</small>' : '') + '</span>' +
+        '<span class="tr"><i style="width:' + Math.max(2, Math.min(100, it.pct)) + '%;background:' + c + '"></i></span>' +
+        '<b class="pc" style="color:' + c + '">%' + Math.round(it.pct) + '</b>';
+    }).join('') + '</div>';
+  }
+  function growthNet(s) {
+    var list = s.list, labels = list.map(function (e) { return gShort(e.date); });
+    var mine = list.map(function (e) { return gNum(e.total); }), avg = list.map(function (e) { return gNum(e.class_avg); });
+    var pts = mine.filter(function (v) { return v != null; });
+    if (!pts.length) return grBox(s.label, 'Bu sınavlara girmediği için çizilecek net yok.', '', '');
+    var say = [], tone = '';
+    if (pts.length >= 2) {
+      var k = Math.min(3, pts.length), d = pts[pts.length - 1] - pts[pts.length - k];
+      tone = d > 0.05 ? 'up' : d < -0.05 ? 'down' : '';
+      say.push((k === 2 ? 'Son denemede' : 'Son ' + k + ' denemede') + ' net ' +
+        (tone ? gFmt(d) + (tone === 'up' ? ' arttı' : ' azaldı') : 'aynı kaldı'));
+    }
+    var last = list[list.length - 1], lm = gNum(last.total), la = gNum(last.class_avg), li = gNum(last.inst_avg);
+    if (lm != null && la != null) {
+      var diff = lm - la;
+      say.push('son sınavda sınıf ortalamasının ' + (Math.abs(diff) < 0.05 ? 'tam üzerinde' : gFmt(diff) + ' net ' + (diff > 0 ? 'üstünde' : 'altında')));
+    }
+    if (li != null) say.push('kurum ortalaması ' + gFmt(li));
+    var text = say.join(' · ');
+    text = text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+    var hasAvg = avg.some(function (v) { return v != null; });
+    var series = [{ vals: mine, color: '#2f6fb0', end: function (v) { return (v < 0 ? '−' : '') + gFmt(v); } }];
+    if (hasAvg) series.push({ vals: avg, color: '#8a99a8', dash: true, end: function (v) { return 'ort. ' + gFmt(v); } });
+    return grBox(s.label, esc(text), tone, lineSvg(labels, series, { aria: s.label + ' gidişi' }) +
+      (hasAvg ? grLegend([{ label: 'Öğrenci', color: '#2f6fb0' }, { label: 'Sınıf ortalaması', color: '#8a99a8', dash: true }]) : ''));
+  }
+  function growthRanks(rows) {
+    var list = rows.slice().reverse(), labels = list.map(function (e) { return gShort(e.date); });
+    function one(key, nKey, title, color) {
+      var vals = list.map(function (e) { return gNum(e[key]); }), pts = [], idx = [];
+      vals.forEach(function (v, i) { if (v != null) { pts.push(v); idx.push(i); } });
+      if (!pts.length) return '';
+      var last = pts[pts.length - 1], of = gNum(list[idx[idx.length - 1]][nKey]);
+      var say = title + ': ' + (pts.length >= 2 ? pts[pts.length - 2] + '. → <b>' + last + '.</b>' : '<b>' + last + '.</b>') +
+        (of ? ' <small>(' + of + ' öğrenci içinde)</small>' : '');
+      var tone = pts.length >= 2 ? (last < pts[pts.length - 2] ? 'up' : last > pts[pts.length - 2] ? 'down' : '') : '';
+      return '<p class="gr-say ' + tone + '">' + say + '</p>' + (pts.length < 2 ? '' :
+        lineSvg(labels, [{ vals: vals, color: color, end: function (v) { return v + '.'; } }], { h: 112, invert: true, floor: 1, aria: title + ' gidişi' }));
+    }
+    var html = one('class_rank', 'class_n', 'Sınıf sırası', '#2f6fb0') + one('inst_rank', 'inst_n', 'Kurum sırası', '#9a6700');
+    var chart = list.length > 1 ? '<p class="gr-note">Yukarı çıkan çizgi iyileşme demektir (1. en üstte).</p>' : '';
+    return html ? '<div class="gr-box"><h3>Sıralama</h3>' + chart + html + '</div>' : '';
+  }
+  function growthSubjects(s) {
+    var list = s.list.filter(function (e) { return gNum(e.total) != null; });
+    if (list.length < 2) return '';
+    var a = list[list.length - 2], b = list[list.length - 1], prev = {};
+    (a.subjects || []).forEach(function (x) { if (x.status !== 'G') prev[x.name] = gNum(x.Net); });
+    var rows = [];
+    (b.subjects || []).forEach(function (x) {
+      var v = x.status === 'G' ? null : gNum(x.Net);
+      if (v != null && prev[x.name] != null) rows.push({ name: x.name, a: prev[x.name], b: v });
+    });
+    if (!rows.length) return '';
+    var lo = 0, hi = 1;
+    rows.forEach(function (r) { lo = Math.min(lo, r.a, r.b); hi = Math.max(hi, r.a, r.b); });
+    var W = 320, L = 104, R = 44, rowH = 26, H = rows.length * rowH + 8;
+    function x(v) { return L + (v - lo) / (hi - lo) * (W - L - R); }
+    var svg = '<svg class="gr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ders ders önceki ve son deneme neti">' +
+      '<line class="gr-grid" x1="' + x(0) + '" x2="' + x(0) + '" y1="2" y2="' + (H - 4) + '"/>';
+    rows.forEach(function (r, i) {
+      var yy = 14 + i * rowH, d = r.b - r.a, col = d > 0.05 ? '#1e7a46' : d < -0.05 ? '#a13b25' : '#8a99a8';
+      svg += '<text class="gr-tx" x="0" y="' + (yy + 4) + '">' + esc(r.name.length > 17 ? r.name.slice(0, 16) + '…' : r.name) + '</text>' +
+        '<line x1="' + x(r.a) + '" x2="' + x(r.b) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="' + x(r.a) + '" cy="' + yy + '" r="4" fill="#b4c0cc"/><circle cx="' + x(r.b) + '" cy="' + yy + '" r="5" fill="' + col + '"/>' +
+        '<text class="gr-val" x="' + (Math.max(x(r.a), x(r.b)) + 9) + '" y="' + (yy + 4) + '" style="fill:' + col + '">' +
+        (Math.abs(d) < 0.05 ? '0' : (d > 0 ? '+' : '−') + gFmt(d)) + '</text>';
+    });
+    svg += '</svg>';
+    var up = rows.slice().sort(function (p, q) { return (q.b - q.a) - (p.b - p.a); })[0];
+    var dn = rows.slice().sort(function (p, q) { return (p.b - p.a) - (q.b - q.a); })[0];
+    var say = [];
+    if (up.b - up.a > 0.05) say.push('En çok artış: <b>' + esc(up.name) + '</b> (+' + gFmt(up.b - up.a) + ')');
+    if (dn.b - dn.a < -0.05) say.push('En çok düşüş: <b>' + esc(dn.name) + '</b> (−' + gFmt(dn.b - dn.a) + ')');
+    return grBox('Ders ders: önceki → son deneme', say.join(' · ') || 'Derslerde belirgin bir değişim yok.', '', svg +
+      grLegend([{ label: gShort(a.date) + ' (önceki)', color: '#b4c0cc' }, { label: gShort(b.date) + ' artış', color: '#1e7a46' },
+        { label: gShort(b.date) + ' düşüş', color: '#a13b25' }]));
+  }
+  function growthGains(d) {
+    var a = d.analysis;
+    if (!a && d.analysis_loading) return grBox('Ana kazanım: güçlü ve zayıf', '<span class="wait-tx">Hazırlanıyor…</span>', '', '');
+    if (!a || !a.courses) return '';
+    var rows = [];
+    a.courses.forEach(function (c) {
+      (c.rows || []).forEach(function (r) {
+        var q = ((r.k && r.k[0]) || 0) + ((r.e && r.e[0]) || 0);
+        if (q >= 2 && r.pct != null) rows.push({ name: r.main, sub: c.label, pct: Number(r.pct), q: q });
+      });
+    });
+    if (!rows.length) return grBox('Ana kazanım: güçlü ve zayıf', 'Grafik için en az 2 soru sorulmuş kazanım gerekiyor; henüz yok.', '', '');
+    rows.sort(function (p, q) { return p.pct - q.pct || q.q - p.q; });
+    var weak = rows.filter(function (r) { return r.pct < 70; }).slice(0, 5);
+    var strong = rows.filter(function (r) { return r.pct >= 70; }).reverse().slice(0, 5);
+    var html = '';
+    if (weak.length) html += '<p class="gr-sub">Çalışılması gereken</p>' + grBars(weak);
+    if (strong.length) html += '<p class="gr-sub">Güçlü olduğu</p>' + grBars(strong);
+    var say = weak.length ? 'Öncelik: <b>' + esc(weak[0].name) + '</b> <small>(' + esc(weak[0].sub) + ')</small>'
+      : 'Soru sorulan bütün kazanımlarda %70 ve üstü başarı.';
+    return grBox('Ana kazanım: güçlü ve zayıf', say, weak.length ? '' : 'up', html +
+      '<p class="gr-note">KKT ve sınav soruları birlikte · yüzde: doğru / soru · en az 2 soru sorulan kazanımlar.</p>');
+  }
+  function growthKkt(d) {
+    var k = d.kkt;
+    if (!k) return (d.loading || {}).rest ? grBox('KKT başarısı ders ders', '<span class="wait-tx">Yükleniyor…</span>', '', '') : '';
+    var by = {}, order = [];
+    (k.results || []).forEach(function (q) {
+      (q.subjects || []).forEach(function (s) {
+        if (s.status === 'G') return;
+        var D = gNum(s.D) || 0, t = D + (gNum(s.Y) || 0) + (gNum(s.B) || 0), nm = s.label || s.course;
+        if (!t || !nm) return;
+        if (!by[nm]) { by[nm] = { D: 0, t: 0, n: 0 }; order.push(nm); }
+        by[nm].D += D; by[nm].t += t; by[nm].n++;
+      });
+    });
+    if (!order.length) return '';
+    var items = order.map(function (nm) { return { name: nm, sub: by[nm].n + ' KKT', pct: by[nm].D / by[nm].t * 100 }; });
+    items.sort(function (p, q) { return q.pct - p.pct; });
+    var say = items.length > 1 ? 'En yüksek: <b>' + esc(items[0].name) + '</b> %' + Math.round(items[0].pct) +
+      ' · en düşük: <b>' + esc(items[items.length - 1].name) + '</b> %' + Math.round(items[items.length - 1].pct) : '';
+    return grBox('KKT başarısı ders ders', say, '', grBars(items) + '<p class="gr-note">Veliye açık KKT\'lerin toplamı · yüzde: doğru / soru.</p>');
+  }
+  function renderGrowth(d) {
+    var card = $('growthCard');
+    if (!card) return;
+    var html = '<h2>Gelişim Grafikleri</h2>', rows = (d.exams && d.exams.rows) || [];
+    if (!d.exams) {
+      html += (d.loading || {}).exams ? '<div class="empty-state"><strong>Yükleniyor…</strong>Sınav sonuçları alınıyor.</div>'
+        : '<div class="empty-state">Şu an alınamadı; ↻ ile yenileyin.</div>';
+    } else if (!rows.length) {
+      html += '<div class="empty-state">Grafikler ilk sınav sonucu yayımlanınca çizilir.</div>';
+    } else {
+      var ser = growthSeries(rows);
+      html += ser.slice(0, 3).map(growthNet).join('') + growthRanks(rows) + growthSubjects(ser[0]);
+    }
+    html += growthGains(d) + growthKkt(d);
+    card.innerHTML = html;
+  }
+  function growthTile(d) {
+    var rows = (d.exams && d.exams.rows) || [];
+    if (!rows.length) return d.exams ? 'Grafik için sınav bekleniyor' : '';
+    var s = growthSeries(rows)[0], pts = s.list.map(function (e) { return gNum(e.total); }).filter(function (v) { return v != null; });
+    if (pts.length < 2) return 'Net, sıra ve kazanım grafikleri';
+    var dlt = pts[pts.length - 1] - pts[pts.length - 2];
+    return 'Son deneme: <b>' + (Math.abs(dlt) < 0.05 ? 'net aynı' : (dlt > 0 ? '▲ +' : '▼ −') + gFmt(dlt) + ' net') + '</b>';
   }
 
   // Veli «tarih + paraf»ı tek başına anlamıyordu: başına onay işareti (✔). «%50 …» kısmi yapılmıştır (turuncu).
