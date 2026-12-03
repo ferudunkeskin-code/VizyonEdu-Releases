@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="70496cef5b2a">
+<meta name="vz-build" content="fd12bd9d2a70">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -1509,6 +1509,27 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     rest: ['kkt', 'general', 'late', 'report', 'weights'],
     analysis: ['analysis']
   };
+  // Ölçüm (adres sonunda ?olc=1): her bölümün telefondan ve sunucudan geçen süresi sayfanın altında görünür.
+  var OLC = /[?&#]olc\b/.test(String(window.location.search || '') + String(window.location.hash || ''));
+  var olcT0 = Date.now();
+  function olc(line) {
+    if (!OLC) return;
+    var box = $('olcBox');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'olcBox';
+      box.style.cssText = 'margin:12px;padding:10px;border:1px dashed #9aa7b4;border-radius:10px;font-size:11px;white-space:pre-wrap;background:#fff;color:#334';
+      document.body.appendChild(box);
+    }
+    box.textContent += ((Date.now() - olcT0) / 1000).toFixed(1) + ' sn  ' + line + '\n';
+  }
+  function olcReply(part, t, r) {
+    if (!OLC) return;
+    var lap = r && r.t ? Object.keys(r.t).map(function (k) { return k + ' ' + r.t[k]; }).join(' · ') : '';
+    olc(part + ': ' + ((Date.now() - t) / 1000).toFixed(1) + ' sn (sunucu ' +
+      (r && r.from_cache != null ? 'önbellek ' + r.from_cache + ' ms' : (r && r.ms != null ? r.ms + ' ms' : '?')) + ')' +
+      (lap ? '\n      ' + lap : '') + (r && r.ex ? '\n      sınav dizinden ' + r.ex.hits + ', dosyadan ' + r.ex.misses : ''));
+  }
   async function syncLive(force, manual) {
     var no = studentKey(state.activeNo), code = state.parentCode, session = sessionVersion;
     if (syncing || !state.sessionToken || !no) return;
@@ -1524,7 +1545,10 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var errors = [], authError = null;
     function same() { return session === sessionVersion && code === state.parentCode && no === studentKey(state.activeNo); }
     function one(part) {
+      var t = Date.now();
+      olc(part + ' istendi');
       return api({ action: 'parent_live', part: part, student_no: no, parent_code: code, force: !!manual }).then(function (r) {
+        olcReply(part, t, r);
         if (!same()) return;
         validateIdentity(r, no);
         var cur = state.liveCache[key] || d;
@@ -1540,6 +1564,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
         writeState();
         if (cacheKey() === key) renderLive();
       }).catch(function (e) {
+        olc(part + ' HATA: ' + ((e && e.message) || e));
         if (!same()) return;
         if (e && e.code === 'PARENT_AUTH') authError = e;
         errors.push(e);
@@ -1625,9 +1650,11 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   }
   // Kayıtlı oturumu telefon sormadan, cihaza bağlı anahtarla sessizce yeniler.
   async function doResume() {
-    var version = sessionVersion;
+    var version = sessionVersion, t = Date.now(), wasNo = String(state.activeNo || '');
+    olc('oturum istendi');
     var d = await api({ action: 'parent_session', parent_code: state.parentCode });
-    if (version !== sessionVersion) return;
+    olc('oturum: ' + ((Date.now() - t) / 1000).toFixed(1) + ' sn');
+    if (version !== sessionVersion) return false;
     state.parentLabel = d.parent_label || state.parentLabel;
     state.students = d.students || state.students;
     state.isAdmin = !!d.is_admin;
@@ -1638,6 +1665,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     }
     writeState();
     showSession();
+    return String(state.activeNo || '') !== wasNo;   // seçili öğrenci değiştiyse yeniden yüklenir
   }
   function doLogout() {
     closeSheet();
@@ -1691,7 +1719,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   if (state.parentCode && state.students && state.students.length) {
     if ($('parentCode')) $('parentCode').value = state.parentCode;
     showSession();
-    doResume().then(function () { return syncLive(true); }).catch(function (e) {
+    // Oturum yenileme ile Sınav Sonuçları aynı anda istenir (sınavlar oturumu beklemez; yetki her istekte denetlenir).
+    syncLive(true);
+    doResume().then(function (changed) {
+      if (!changed) return;
+      (function again() { if (syncing) { setTimeout(again, 400); return; } lastSync = 0; syncLive(true); })();
+    }).catch(function (e) {
       log('Çevrimdışı: ' + (e.message || 'ağ yok') + ' — kayıtlı bilgiler gösteriliyor.', true);
     });
   } else {
