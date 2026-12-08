@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="fd12bd9d2a70">
+<meta name="vz-build" content="193f0c8fe15a">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -726,7 +726,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var loading = d.loading || {};
     [['lateBox', renderLate, 'late', 'rest'], ['examCard', renderExams, 'exams', 'exams'], ['kktCard', renderKkt, 'kkt', 'rest'],
       ['analysisCard', renderAnalysis, '', 'analysis'], [GEN_CARDS, renderGeneral, 'general', 'rest'],
-      ['growthCard', renderGrowth, '', 'exams']].forEach(function (x) {
+      ['growthCard', function (dd) { renderGrowthLazy(dd, openSec === 'growthCard'); }, '', 'exams']].forEach(function (x) {
       var boxes = [].concat(x[0]).map(function (id) { return $(id); }).filter(Boolean);
       if (!boxes.length) return;
       function fill(html) { boxes.forEach(function (b) { b.innerHTML = html; }); }
@@ -802,7 +802,8 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       setTile('tsHomework', hw.length ? '<b>' + hw.length + '</b> ders' + (tasks ? ' · <b>' + tasks + '</b> ek görev' : '') : 'Henüz işaret yok');
       setTile('tsStudy', acts.length ? '<b>' + acts.length + '</b> çalışma' + (acts[0].date ? ' · son: ' + esc(acts[0].date) : '') : 'Henüz çalışma yok');
     }
-    if (!d.exams) setTile('tsGrowth', ld.exams ? wait : 'Şu an alınamadı');
+    if (growthWait(d)) setTile('tsGrowth', queued);          // öteki bölümler bitmeden hesaplanmaz
+    else if (!d.exams) setTile('tsGrowth', 'Şu an alınamadı');
     else { try { setTile('tsGrowth', growthTile(d)); } catch (e) { setTile('tsGrowth', 'Net, sıra ve kazanım grafikleri'); } }
     if (openSec) sheetHead();
   }
@@ -839,6 +840,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (!SECTIONS[id]) return;
     Object.keys(SECTIONS).forEach(function (k) { $(k).classList.toggle('on', k === id); });
     openSec = id;
+    if (id === 'growthCard') {
+      // Gelişim Grafikleri yalnız açılınca çizilir.
+      try { renderGrowthLazy(state.liveCache[cacheKey()] || null, true); } catch (e) {
+        $('growthCard').innerHTML = '<h2>Gelişim Grafikleri</h2><div class="empty-state">Bu bölüm şu an gösterilemedi; sayfayı yenileyin.</div>';
+      }
+    }
     sheetHead();
     $('sheetBody').scrollTop = 0;
     var sh = $('sheet');
@@ -1414,6 +1421,24 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var say = items.length > 1 ? 'En yüksek: <b>' + esc(items[0].name) + '</b> %' + Math.round(items[0].pct) +
       ' · en düşük: <b>' + esc(items[items.length - 1].name) + '</b> %' + Math.round(items[items.length - 1].pct) : '';
     return grBox('KKT başarısı ders ders', say, '', grBars(items) + '<p class="gr-note">Veliye açık KKT\'lerin toplamı · yüzde: doğru / soru.</p>');
+  }
+  // Gelişim Grafikleri öteki bölümler (sınav, KKT/ödev, analiz) gelene kadar hesaplanmaz;
+  // gelince de yalnız kareye dokunulup bölüm açıldığında çizilir.
+  function growthWait(d) {
+    if (!d) return true;
+    var ld = d.loading || {};
+    return Object.keys(ld).some(function (k) { return !!ld[k]; }) || !!d.analysis_loading;
+  }
+  function renderGrowthLazy(d, open) {
+    var card = $('growthCard');
+    if (!card) return;
+    if (growthWait(d)) {
+      card.innerHTML = '<h2>Gelişim Grafikleri</h2><div class="empty-state"><strong>Sırada…</strong>' +
+        'Grafikler, öteki bölümler yüklendikten sonra çizilir.</div>';
+      return;
+    }
+    if (!open) { card.innerHTML = '<h2>Gelişim Grafikleri</h2>'; return; }   // kapalıyken çizilmez
+    renderGrowth(d);
   }
   function renderGrowth(d) {
     var card = $('growthCard');
