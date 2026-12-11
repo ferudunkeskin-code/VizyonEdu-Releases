@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="193f0c8fe15a">
+<meta name="vz-build" content="f115f91298e0">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -93,6 +93,7 @@ footer{text-align:center;padding:8px;color:var(--muted);font-size:.72rem}
 .who-txt{min-width:0;flex:1}
 .who-txt b{display:block;font-size:1.15rem;color:var(--ink)}.who-txt span{display:block;font-size:.85rem;color:var(--muted)}
 .who-txt span.pill{display:inline-block}
+.demo-tag{position:fixed;top:6px;right:8px;z-index:60;background:#c0262d;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:3px 9px;opacity:.88;pointer-events:none}
 .pill{display:inline-block;background:#eef4f8;color:var(--navy);font-weight:700;font-size:.75rem;border-radius:999px;padding:3px 10px;margin-top:6px}
 .pill.old{background:#fff6e5;color:#7a4a12}
 .refresh{width:40px;min-height:40px;height:40px;padding:0;margin:0;border-radius:50%;background:#eef4f8;color:var(--navy);font-size:1.15rem;flex:0 0 auto}
@@ -158,7 +159,8 @@ details.acc .body{padding:0 12px 10px}
 .sec:first-of-type{margin-top:2px}
 .list .it{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f6;font-size:.84rem}
 .list .it:last-child{border-bottom:0}.list .it small{display:block;color:var(--muted);font-size:.72rem}
-.hw{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:.8rem;align-items:center}
+.hw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;font-size:.8rem;align-items:center}
+.hw .mark{white-space:normal;line-height:1.25}
 .hw .h{font-size:.66rem;color:var(--muted);font-weight:700;text-transform:uppercase;line-height:1.15;text-align:center}
 .hw .h:first-child{text-align:left}
 .hw .cur{font-weight:700}
@@ -301,7 +303,21 @@ body.land .ex-table-wrap{display:block}
 .sheet-back:focus{outline:none}.sheet-back:focus-visible{outline:2px solid #ffffffa0;outline-offset:2px}
 .tile:focus{outline:none}.tile:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}
 .sheet-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sheet-head{min-width:0}
+.sheet-head{min-width:0;flex:1}
+.sheet-video{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:720px;margin:10px auto 0;border:1px solid #d6e2ee;
+  border-radius:12px;background:#fff;color:var(--navy,#173d62);font:700 .86rem/1.2 inherit;padding:9px 12px;cursor:pointer;text-align:left}
+.sheet-video[hidden]{display:none}
+.sheet-video .pl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  background:var(--navy,#173d62);color:#fff;font-size:.7rem;flex:none}
+.sheet-video small{margin-left:auto;color:var(--muted,#6b7b8c);font-weight:600;font-size:.74rem}
+.video-link{display:block;margin:12px auto 0;border:0;background:none;color:var(--navy,#173d62);font-weight:700;font-size:.86rem;text-decoration:underline;cursor:pointer}
+.vbox{position:fixed;inset:0;z-index:6000;background:rgba(6,18,30,.82);display:flex;align-items:center;justify-content:center;padding:12px}
+.vbox[hidden]{display:none}
+.vbox-in{width:min(100%,430px);max-height:100%;display:flex;flex-direction:column;background:#0b1d2e;border-radius:16px;overflow:hidden}
+.vbox-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff}
+.vbox-bar b{flex:1;font-size:.92rem}
+.vbox-bar button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+.vbox video{width:100%;max-height:calc(100vh - 90px);background:#000;display:block}
 .sheet-head b{display:block;font-size:1.02rem;line-height:1.2}
 .sheet-head small{display:block;font-size:.74rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet-head small .badge-live,.sheet-head small .badge-rep{margin-left:6px}
@@ -369,6 +385,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
                placeholder="05XX XXX XX XX" maxlength="20">
       </label>
       <button type="button" id="btnParentLogin">Giriş yap</button>
+      <button type="button" class="video-link" data-video="login">▶ Nasıl giriş yapılır? (kısa video)</button>
     </section>
 
     <!-- Oturum -->
@@ -423,6 +440,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   </main>
 
   <!-- Bölüm sayfası (sağdan kayar). Kartlar burada durur; çizim fonksiyonları kimlikle günceller. -->
+  <div class="vbox" id="vbox" hidden role="dialog" aria-modal="true" aria-labelledby="vboxTitle">
+    <div class="vbox-in">
+      <div class="vbox-bar"><b id="vboxTitle"></b><button type="button" id="vboxClose" aria-label="Kapat">✕</button></div>
+      <video id="vboxVideo" controls playsinline preload="none"></video>
+    </div>
+  </div>
   <div class="sheet" id="sheet" aria-hidden="true">
     <div class="sheet-bar">
       <button type="button" class="sheet-back" id="sheetBack" aria-label="Geri">
@@ -431,6 +454,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       <div class="sheet-head"><b id="sheetTitle"></b><small id="sheetSub"></small></div>
     </div>
     <div class="sheet-body" id="sheetBody">
+      <button type="button" class="sheet-video" id="sheetVideo" hidden><span class="pl">▶</span> Bu bölüm nasıl okunur? <small>kısa video</small></button>
       <section class="card sec-card" id="examCard"></section>
       <section class="card sec-card" id="kktCard"></section>
       <section class="card sec-card" id="analysisCard"></section>
@@ -444,8 +468,11 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   <footer id="pageFooter">Veriler yalnızca size bağlı öğrenci için gösterilir. İç öğretmen notları paylaşılmaz.</footer>
   <script>window.VIZYONEDU_API_URL = "https://script.google.com/macros/s/AKfycbyQMRl__AbxTccropfdMou8lNT6pYzIeEAT1kewkrPZW8BJGPjYi6ZzrXAYoDCHi1U/exec";</script>
   <script>(function () {
-  var KEY = 'vizyonedu_parent_session_v2';
-  var OLD_KEYS = ['vizyonedu_parent_session_v1'];
+  // Tanıtım modu (adres sonunda ?tanitim=1): sunucuya HİÇ bağlanmaz; uydurma bir öğrenciyle dolu açılır
+  // (veli tanıtım videoları için). Gerçek oturumdan ayrı anahtarda tutulur, ona dokunmaz.
+  var DEMO = /[?&#]tanitim\b/.test(String(window.location.search || '') + String(window.location.hash || ''));
+  var KEY = DEMO ? 'vizyonedu_parent_demo_v1' : 'vizyonedu_parent_session_v2';
+  var OLD_KEYS = DEMO ? [] : ['vizyonedu_parent_session_v1'];
   var DEVICE_KEY = 'vizyonedu_parent_device_v1';
   var sessionVersion = 0;
   var photos = {}, photoAsked = {};  // öğrenci fotoğrafları yalnız bellekte
@@ -512,7 +539,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     sessionVersion += 1;
     photos = {}; photoAsked = {};
     state = emptyState();
-    ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false };
+    ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {} };   // gaOpen yoksa yeni girişte Ana Kazanım çizilemiyordu
     try { localStorage.removeItem(KEY); } catch (e) {}
     ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
   }
@@ -539,6 +566,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
 
   async function api(body) {
     body = body || {};
+    if (DEMO) return demoApi(body);
     body.parent_code = body.parent_code || state.parentCode || ($('parentCode') && $('parentCode').value) || '';
     body.device_id = deviceId();
     if (body.action !== 'parent_login') body.session_token = state.sessionToken || '';
@@ -627,7 +655,8 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     $('headerSub').textContent = '';
     setFooter(false);
   }
-  var FOOTER_PARENT = 'Veriler yalnızca size bağlı öğrenci için gösterilir. İç öğretmen notları paylaşılmaz.';
+  var FOOTER_PARENT = DEMO ? 'Tanıtım sayfası: bütün bilgiler örnektir, gerçek bir öğrenciye ait değildir.'
+    : 'Veriler yalnızca size bağlı öğrenci için gösterilir. İç öğretmen notları paylaşılmaz.';
   var FOOTER_STUDENT = 'Bu sayfada yalnızca sizin bilgileriniz gösterilir. İç öğretmen notları paylaşılmaz.';
   function setFooter(student) { if ($('pageFooter')) $('pageFooter').textContent = student ? FOOTER_STUDENT : FOOTER_PARENT; }
   function showSession() {
@@ -807,8 +836,46 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     else { try { setTile('tsGrowth', growthTile(d)); } catch (e) { setTile('tsGrowth', 'Net, sıra ve kazanım grafikleri'); } }
     if (openSec) sheetHead();
   }
+  // ── Tanıtım videoları: GitHub sayfasının yanındaki «videolar» klasöründe. Sayfa açılışında HİÇBİRİ inmez;
+  // dosya yalnız «▶ Nasıl okunur?»a dokununca istenir, pencere kapanınca indirme durur.
+  var VIDEOS = { login: ['1_giris.mp4', 'Giriş ve Ana Ekrana Ekle'], examCard: ['2_sinav.mp4', 'Sınav Sonuçları'],
+    kktCard: ['3_kkt.mp4', 'KKT Sonuçları'], analysisCard: ['4_analiz.mp4', 'Ana Kazanım Analizi'],
+    growthCard: ['5_gelisim.mp4', 'Gelişim Grafikleri'], topicsCard: ['6_guncel.mp4', 'Güncel Konular'],
+    homeworkCard: ['7_odev.mp4', 'Ödev · Kontrol · Ek Görev'], studyCard: ['8_ogretmen.mp4', 'Öğretmen Çalışması'] };
+  var VIDEO_HOME = 'https://ferudunkeskin-code.github.io/VizyonEdu-Releases/videolar/';
+  function videoUrl(file) {
+    try { if (/\.github\.io$/i.test(location.hostname)) return new URL('videolar/' + file, location.href).href; } catch (e) {}
+    return VIDEO_HOME + file;
+  }
+  function openVideo(key) {
+    var v = VIDEOS[key], el = $('vboxVideo');
+    if (!v || !el) return;
+    $('vboxTitle').textContent = v[1];
+    el.src = videoUrl(v[0]);
+    $('vbox').hidden = false;
+    try { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  }
+  function closeVideo() {
+    var el = $('vboxVideo');
+    if (!el || $('vbox').hidden) return;
+    try { el.pause(); } catch (e) {}
+    el.removeAttribute('src');
+    try { el.load(); } catch (e) {}      // indirmeyi durdurur
+    $('vbox').hidden = true;
+  }
+  if ($('vbox')) {
+    $('vboxClose').addEventListener('click', closeVideo);
+    $('vbox').addEventListener('click', function (e) { if (e.target === $('vbox')) closeVideo(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });
+    $('sheetVideo').addEventListener('click', function () { openVideo(openSec); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-video]'), function (b) {
+      b.addEventListener('click', function () { openVideo(b.getAttribute('data-video')); });
+    });
+  }
+
   function sheetHead() {
     var st = activeStudent(), d = state.liveCache[cacheKey()] || null;
+    if ($('sheetVideo')) $('sheetVideo').hidden = !VIDEOS[openSec];
     var name = (d && d.student && d.student.name) || (st && st.name) || '';
     var h2 = openSec && $(openSec) ? $(openSec).querySelector('h2 span') : null;
     $('sheetTitle').textContent = SECTIONS[openSec] || '';
@@ -859,6 +926,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     try { history.pushState({ vzSheet: id }, ''); } catch (e) {}
   }
   function closeSheet() {
+    closeVideo();
     if (!openSec) return;
     var sh = $('sheet');
     if (sh.classList.contains('zoom') && !sheetFrom(openSec)) sh.classList.remove('zoom');
@@ -1755,6 +1823,148 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   } else {
     showLogin();
     if (state.parentCode && $('parentCode')) $('parentCode').value = state.parentCode;
+    if (DEMO && $('parentCode') && !$('parentCode').value) $('parentCode').value = 'ORNEK24';
+  }
+  if (DEMO) {
+    var tag = document.createElement('div');
+    tag.className = 'demo-tag';
+    tag.textContent = 'TANITIM · örnek bilgiler';
+    document.body.appendChild(tag);
+  }
+
+  // ───────────────────────── tanıtım verisi (uydurma) ─────────────────────────
+  function demoWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function demoApi(body) {
+    var a = body.action, D = demoData();
+    await demoWait({ parent_login: 700, parent_session: 300, parent_photo: 200, parent_live: { exams: 650, rest: 900, analysis: 700 }[body.part] || 600 }[a] || 400);
+    if (a === 'parent_login' || a === 'parent_session') {
+      return { ok: true, session_token: 'tanitim', parent_label: 'Örnek Veli', students: [D.student] };
+    }
+    if (a === 'parent_photo') return { ok: true, student_no: D.student.no, photo: '' };
+    if (a !== 'parent_live') return { ok: true };
+    var r = { ok: true, part: body.part, student_no: D.student.no, student: D.student, index: { ready: true },
+      generated_at: new Date().toISOString() };
+    (PARTS[body.part] || []).forEach(function (f) { if (f in D) r[f] = D[f]; });
+    return r;
+  }
+  // Doğru/yanlış/boş dizisi ve şıklar (aynı sayfada hep aynı çıkar)
+  function demoSheet(name, Dn, Yn, Bn, gains, seed) {
+    var n = Dn + Yn + Bn, res = [], key = '', ans = '', gi = [], L = 'ABCDE', x = seed;
+    function rnd() { x = (x * 9301 + 49297) % 233280; return x / 233280; }
+    for (var i = 0; i < Dn; i++) res.push('D');
+    for (i = 0; i < Yn; i++) res.push('Y');
+    for (i = 0; i < Bn; i++) res.push('B');
+    for (i = n - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = res[i]; res[i] = res[j]; res[j] = t; }
+    for (i = 0; i < n; i++) {
+      var k = L.charAt(Math.floor(rnd() * 5));
+      key += k;
+      ans += res[i] === 'D' ? k : res[i] === 'Y' ? L.charAt((L.indexOf(k) + 1 + Math.floor(rnd() * 4)) % 5) : '-';
+      gi.push(Math.floor(i * gains.length / n));
+    }
+    return { name: name, res: res.join(''), key: key, ans: ans, gl: gains, gi: gi };
+  }
+  function demoData() {
+    var student = { no: '1024', name: 'Örnek Öğrenci 1', class: '12-SY1' };   // gerçek bir öğrenci sanılmasın
+    function ex(title, date, s, cr, ir, ca, ia) {
+      var subjects = [['Türkçe', s[0]], ['Sosyal Bilimler', s[1]], ['Temel Matematik', s[2]], ['Fen Bilimleri', s[3]]].map(function (p) {
+        var v = p[1];
+        return { name: p[0], D: v[0], Y: v[1], B: v[2], Net: Math.round((v[0] - v[1] / 4) * 100) / 100 };
+      });
+      var total = Math.round(subjects.reduce(function (t, x) { return t + x.Net; }, 0) * 100) / 100;
+      return { title: title, date: date, total: total, class_rank: cr, class_n: 28, inst_rank: ir, inst_n: 210,
+        class_avg: ca, inst_avg: ia, subjects: subjects, answers_at: '2026-12-09T09:00:00' };
+    }
+    var rows = [
+      ex('TYT Deneme 4', '6 Ara 2026', [[29, 6, 5], [13, 4, 3], [18, 6, 16], [12, 4, 4]], 6, 38, 58.3, 54.9),
+      ex('TYT Deneme 3', '22 Kas 2026', [[27, 7, 6], [12, 5, 3], [16, 8, 16], [11, 5, 4]], 9, 61, 55.9, 52.7),
+      ex('TYT Deneme 2', '8 Kas 2026', [[26, 8, 6], [11, 5, 4], [15, 7, 18], [10, 6, 4]], 11, 74, 53.4, 50.1),
+      ex('TYT Deneme 1', '25 Eki 2026', [[25, 9, 6], [10, 6, 4], [13, 8, 19], [9, 6, 5]], 14, 96, 51.2, 48.6)];
+    rows[0].answers = [
+      demoSheet('Türkçe', 29, 6, 5, ['Sözcükte Anlam', 'Cümlede Anlam', 'Paragraf', 'Dil Bilgisi'], 11),
+      demoSheet('Sosyal Bilimler', 13, 4, 3, ['Tarih', 'Coğrafya', 'Felsefe', 'Din Kültürü'], 12),
+      demoSheet('Temel Matematik', 18, 6, 16, ['Temel Kavramlar', 'Sayılar', 'Problemler', 'Fonksiyonlar', 'Geometri'], 13),
+      demoSheet('Fen Bilimleri', 12, 4, 4, ['Fizik', 'Kimya', 'Biyoloji'], 14)];
+    delete rows[0].answers_at;
+    rows[0].gaps = [{ name: 'Temel Matematik', items: ['Problemler', 'Fonksiyonlar'] }, { name: 'Fen Bilimleri', items: ['Elektrik ve Manyetizma'] }];
+    function kq(name, date, s, total, cr, ir) {
+      return { name: name, date: date, total: total, class_rank: cr, inst_rank: ir, answers_at: '2026-12-09T09:00:00',
+        subjects: [['Fizik', s[0]], ['Kimya', s[1]], ['Biyoloji', s[2]], ['Matematik', s[3]]].map(function (p) {
+          return { label: p[0], D: p[1][0], Y: p[1][1], B: p[1][2], Net: Math.round((p[1][0] - p[1][1] / 4) * 100) / 100 };
+        }) };
+    }
+    var kkts = [kq('KKT07 · 12 Sayısal', '4 Ara 2026', [[4, 2, 1], [5, 1, 1], [6, 1, 0], [9, 3, 3]], 21.25, 7, 19),
+      kq('KKT06 · 12 Sayısal', '20 Kas 2026', [[3, 3, 1], [5, 2, 0], [5, 1, 1], [8, 4, 3]], 18.5, 10, 27),
+      kq('KKT05 · 12 Sayısal', '6 Kas 2026', [[5, 1, 1], [4, 2, 1], [6, 0, 1], [7, 4, 4]], 19.25, 9, 25)];
+    kkts[0].answers = [demoSheet('Fizik', 4, 2, 1, ['Elektrik ve Manyetizma'], 21), demoSheet('Kimya', 5, 1, 1, ['Kimyasal Tepkimeler'], 22),
+      demoSheet('Biyoloji', 6, 1, 0, ['Hücre Bölünmeleri'], 23), demoSheet('Matematik', 9, 3, 3, ['Türev', 'Limit'], 24)];
+    delete kkts[0].answers_at;
+    function parts(o, c, f) {
+      return [{ k: 'odev', label: 'Rehberlik', w: 40, pct: o[0], text: o[1] }, { k: 'onay', label: 'Öğretmen', w: 40, pct: c[0], text: c[1] },
+        { k: 'feedback', label: 'Aylar Sonra', w: 20, pct: f[0], text: f[1] }];
+    }
+    var deficient = [
+      { label: 'Fizik', main_gain: 'Elektrik ve Manyetizma', alts: ['Elektrik akımı', 'Ohm yasası', 'Manyetik alan'],
+        parts: parts([30, '%75 3 Ara'], [20, '%50 5 Ara'], [0, '']), percent: 50, quizzes: [{ name: 'KKT06', date: '20 Kas' }],
+        tasks: [{ title: 'Ek test: Elektrik devreleri', done: false, percent: 60, by: 'Fizik öğretmeni', value: '%60 8 Ara' }] },
+      { label: 'Matematik', main_gain: 'Türev', alts: ['Türev alma kuralları', 'Teğet eğimi'],
+        parts: parts([40, '2 Ara'], [40, '4 Ara'], [0, '']), percent: 80, quizzes: [{ name: 'KKT07', date: '4 Ara' }],
+        tasks: [{ title: 'Rehberlik ek çalışma · Türev', done: true, by: 'Rehberlik', value: '9 Ara' }] }];
+    var analysis = { courses: [
+      { cat: 'FIZIK_L12', label: 'Fizik', own: true, pct: 61, tot: { k: [21, 12, 6, 3], e: [7, 5, 1, 1] },
+        cur: { n: 4, main: 'Elektrik ve Manyetizma' }, rows: [
+          { n: 1, main: 'Çembersel Hareket', k: [7, 5, 1, 1], e: [2, 2, 0, 0], pct: 78, at: 'done' },
+          { n: 2, main: 'Basit Harmonik Hareket', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'done' },
+          { n: 3, main: 'Dalga Mekaniği', k: [7, 4, 2, 1], e: [3, 2, 1, 0], pct: 60, at: 'done' },
+          { n: 4, main: 'Elektrik ve Manyetizma', k: [7, 3, 3, 1], e: [2, 1, 0, 1], pct: 44, at: 'cur' },
+          { n: 5, main: 'Modern Fizik', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] },
+      { cat: 'KIMYA_L12', label: 'Kimya', own: true, pct: 69, tot: { k: [21, 14, 5, 2], e: [5, 3, 1, 1] },
+        cur: { n: 3, main: 'Kimyasal Tepkimeler' }, rows: [
+          { n: 1, main: 'Kimya ve Elektrik', k: [7, 5, 1, 1], e: [2, 1, 1, 0], pct: 67, at: 'done' },
+          { n: 2, main: 'Karbon Kimyasına Giriş', k: [7, 5, 2, 0], e: [2, 2, 0, 0], pct: 78, at: 'done' },
+          { n: 3, main: 'Kimyasal Tepkimeler', k: [7, 4, 2, 1], e: [1, 0, 0, 1], pct: 50, at: 'cur' },
+          { n: 4, main: 'Organik Bileşikler', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] },
+      { cat: 'MATEMATIK_L12', label: 'Matematik', own: true, pct: 58, tot: { k: [45, 24, 11, 10], e: [40, 18, 6, 16] },
+        cur: { n: 3, main: 'Türev' }, rows: [
+          { n: 1, main: 'Üstel ve Logaritmik Fonksiyonlar', k: [15, 9, 4, 2], e: [10, 6, 1, 3], pct: 60, at: 'done' },
+          { n: 2, main: 'Limit ve Süreklilik', k: [15, 8, 3, 4], e: [12, 5, 2, 5], pct: 48, at: 'done' },
+          { n: 3, main: 'Türev', k: [15, 7, 4, 4], e: [18, 7, 3, 8], pct: 42, at: 'cur' },
+          { n: 4, main: 'İntegral', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] },
+      { cat: 'BIYOLOJI_L12', label: 'Biyoloji', own: true, pct: 81, tot: { k: [21, 17, 3, 1], e: [6, 5, 1, 0] },
+        cur: { n: 2, main: 'Hücre Bölünmeleri' }, rows: [
+          { n: 1, main: 'Genden Proteine', k: [14, 11, 2, 1], e: [3, 3, 0, 0], pct: 82, at: 'done' },
+          { n: 2, main: 'Hücre Bölünmeleri', k: [7, 6, 1, 0], e: [3, 2, 1, 0], pct: 80, at: 'cur' },
+          { n: 3, main: 'Ekoloji', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] }] };
+    function hw(label, topics, cur, tasks) {
+      return { label: label, topic_count: topics.length, homework_count: topics.filter(function (t) { return t[1]; }).length,
+        rows: topics.map(function (t, i) { return { topic: t[0], h: t[1], ok: t[2], current: i === cur }; }), tasks: tasks || [] };
+    }
+    var general = { src: 'live',
+      topics: [{ label: 'Fizik', teacher: 'Fizik öğretmeni', topic: 'Elektrik ve Manyetizma', date: '8 Ara' },
+        { label: 'Kimya', teacher: 'Kimya öğretmeni', topic: 'Kimyasal Tepkimeler', date: '5 Ara' },
+        { label: 'Matematik', teacher: 'Matematik öğretmeni', topic: 'Türev', date: '9 Ara' },
+        { label: 'Biyoloji', teacher: 'Biyoloji öğretmeni', topic: 'Hücre Bölünmeleri', date: '3 Ara' }],
+      homework: [
+        hw('Fizik', [['Çembersel Hareket', '6 Kas EK', '7 Kas FK'], ['Basit Harmonik Hareket', '13 Kas EK', '%50 14 Kas FK'],
+          ['Dalga Mekaniği', '%0 GY 27 Kas EK', '28 Kas FK'], ['Elektrik ve Manyetizma', '%75 3 Ara EK', '']], 3,
+          [{ title: 'Ek test: Elektrik devreleri', h: '%60 8 Ara EK', ok: '' }]),
+        hw('Kimya', [['Kimya ve Elektrik', '4 Kas EK', '5 Kas DK'], ['Karbon Kimyasına Giriş', '20 Kas EK', '21 Kas DK'],
+          ['Kimyasal Tepkimeler', '4 Ara EK', '']], 2),
+        hw('Matematik', [['Üstel ve Logaritmik Fonksiyonlar', '30 Eki EK', '31 Eki LD'], ['Limit ve Süreklilik', '%50 18 Kas EK', '19 Kas LD'],
+          ['Türev', '2 Ara EK', '4 Ara LD']], 2, [{ title: 'Rehberlik ek çalışma · Türev', h: '9 Ara EK', ok: '9 Ara LD', kind: 'guidance' }])],
+      activities: [{ text: 'Türev soru çözümü (birebir)', label: 'Matematik', teacher: 'Matematik öğretmeni', date: '9 Ara' },
+        { text: 'Elektrik devreleri tekrar etüdü', label: 'Fizik', teacher: 'Fizik öğretmeni', date: '8 Ara' },
+        { text: 'KKT06 yanlışlarının birlikte incelenmesi', label: 'Kimya', teacher: 'Kimya öğretmeni', date: '2 Ara' },
+        { text: 'Hücre bölünmeleri kavram haritası', label: 'Biyoloji', teacher: 'Biyoloji öğretmeni', date: '28 Kas' },
+        { text: 'Limit soru çözümü', label: 'Matematik', teacher: 'Matematik öğretmeni', date: '25 Kas' },
+        { text: 'Dalga mekaniği deney videosu tartışması', label: 'Fizik', teacher: 'Fizik öğretmeni', date: '21 Kas' },
+        { text: 'TYT Deneme 3 sonrası hedef görüşmesi', label: 'Rehberlik', teacher: 'Rehber öğretmeni', date: '20 Kas' },
+        { text: 'Karbon kimyası tekrar etüdü', label: 'Kimya', teacher: 'Kimya öğretmeni', date: '14 Kas' },
+        { text: 'Genden proteine soru çözümü', label: 'Biyoloji', teacher: 'Biyoloji öğretmeni', date: '7 Kas' },
+        { text: 'Logaritma birebir tekrar', label: 'Matematik', teacher: 'Matematik öğretmeni', date: '31 Eki' }] };
+    return { student: student, exams: { rows: rows, src: 'published' }, published: { updated_at: '2026-12-07T18:00:00' },
+      kkt: { results: kkts, deficient: deficient, src: 'live' }, general: general,
+      late: { count: 2, days: [{ label: '4 Ara Perşembe' }, { label: '19 Kas Çarşamba' }] },
+      report: { published_at: '2026-12-01T10:00:00' }, weights: {}, analysis: analysis };
   }
 })();
 </script>
