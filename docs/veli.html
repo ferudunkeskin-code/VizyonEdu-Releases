@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="9c843d248c51">
+<meta name="vz-build" content="c43a3cc8376b">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -116,6 +116,18 @@ footer{text-align:center;padding:8px;color:var(--muted);font-size:.72rem}
 .kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .kpi{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
 .kpi b{display:block;font-size:1.35rem;color:var(--navy);font-variant-numeric:tabular-nums}.kpi small{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.att-kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
+.att-kpis .kpi{grid-column:span 2}.att-kpis .kpi:nth-child(n+4){grid-column:span 3}
+.att-kpis .kpi small{text-transform:none;letter-spacing:0;font-size:.68rem;line-height:1.2;display:block}
+.att-list{display:flex;flex-direction:column;gap:8px}
+.att-day{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+.att-day>b{flex:none;width:104px;font-size:.84rem;color:var(--navy)}
+.att-day>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.att-tag{border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;background:#fdf0f3;color:#8c2f46;border:1px solid #f1cdd6}
+.att-tag.t-d{background:#8c2f46;color:#fff;border-color:#8c2f46}
+.att-tag.t-e{background:#ede7f7;color:#5b3a9a;border-color:#d9cdef}
+.att-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f1f6fb;border:1px solid #d6e2ee;color:#2b4a68;font-size:.84rem;line-height:1.4}
+.att-foot{margin:8px 2px 0;color:var(--muted);font-size:.74rem;line-height:1.35}
 .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
 .chip{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:.76rem}.chip .n{font-weight:700}.chip .s{color:var(--muted)}.chip .s b{color:var(--navy)}
 .chip .g{color:var(--amber);font-weight:800}
@@ -430,6 +442,10 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
             <span class="tile-ic"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9.5" r="2.3"/><path d="M3.5 19.5a5 5 0 0 1 10 0M13.5 19.5a4 4 0 0 1 7 -2.5"/></svg></span>
             <span class="tile-t">Öğretmen Çalışması</span><span class="tile-s" id="tsStudy"></span><span class="tile-go">›</span>
           </button>
+          <button type="button" class="tile" data-sec="attendCard" style="--acc:#a2475e;--i:7">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M9 15l2 2 4-4.5"/></svg></span>
+            <span class="tile-t">Devam Durumu</span><span class="tile-s" id="tsAttend"></span><span class="tile-go">›</span>
+          </button>
         </nav>
         <button type="button" class="video-link" data-video="login">▶ Sayfayı telefonun ana ekranına ekleme (kısa video)</button>
       </div>
@@ -463,6 +479,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       <section class="card sec-card" id="homeworkCard"></section>
       <section class="card sec-card" id="studyCard"></section>
       <section class="card sec-card" id="growthCard"></section>
+      <section class="card sec-card" id="attendCard"></section>
     </div>
   </div>
 
@@ -542,7 +559,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     state = emptyState();
     ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {} };   // gaOpen yoksa yeni girişte Ana Kazanım çizilemiyordu
     try { localStorage.removeItem(KEY); } catch (e) {}
-    ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
+    ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'attendCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
   }
 
   // Cihaz kimliği çıkışta silinmez; kod bu cihaza bağlanır.
@@ -743,7 +760,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (!d) {
       $('indexNotice').innerHTML = '';
       $('lateBox').innerHTML = '';
-      ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard'].forEach(function (id) {
+      ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'attendCard'].forEach(function (id) {
         $(id).innerHTML = '<div class="empty-state"><strong>Yükleniyor…</strong>Bilgiler alınıyor.</div>';
       });
       renderTiles(null);
@@ -756,7 +773,8 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var loading = d.loading || {};
     [['lateBox', renderLate, 'late', 'rest'], ['examCard', renderExams, 'exams', 'exams'], ['kktCard', renderKkt, 'kkt', 'rest'],
       ['analysisCard', renderAnalysis, '', 'analysis'], [GEN_CARDS, renderGeneral, 'general', 'rest'],
-      ['growthCard', function (dd) { renderGrowthLazy(dd, openSec === 'growthCard'); }, '', 'exams']].forEach(function (x) {
+      ['growthCard', function (dd) { renderGrowthLazy(dd, openSec === 'growthCard'); }, '', 'exams'],
+      ['attendCard', renderAttend, 'attend', 'rest']].forEach(function (x) {
       var boxes = [].concat(x[0]).map(function (id) { return $(id); }).filter(Boolean);
       if (!boxes.length) return;
       function fill(html) { boxes.forEach(function (b) { b.innerHTML = html; }); }
@@ -777,7 +795,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   var SECTIONS = { examCard: 'Sınav Sonuçları', kktCard: 'KKT · Konu Kavrama Testleri',
     analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', growthCard: 'Gelişim Grafikleri',
     topicsCard: 'Güncel İşlenen Konular', homeworkCard: 'Ödev · Kontrol · Ek Görev',
-    studyCard: 'Öğretmen–Öğrenci Çalışması' };
+    studyCard: 'Öğretmen–Öğrenci Çalışması', attendCard: 'Devam Durumu' };
   var openSec = '', animatedFor = '';
   function animateTiles() {
     var key = cacheKey(), box = $('tiles');
@@ -798,7 +816,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (guest && GEN_CARDS.indexOf(openSec) >= 0) closeSheet();
     var kt = document.querySelector('.tile[data-sec="kktCard"]'), dot = kt && kt.querySelector('.tile-dot');
     if (!d) {
-      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsTopics', 'tsHomework', 'tsStudy', 'tsGrowth'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
+      ['tsExam', 'tsKkt', 'tsAnalysis', 'tsTopics', 'tsHomework', 'tsStudy', 'tsGrowth', 'tsAttend'].forEach(function (id) { setTile(id, '<span class="wait">Yükleniyor…</span>'); });
       if (dot) dot.remove();
       return;
     }
@@ -832,6 +850,14 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       setTile('tsHomework', hw.length ? '<b>' + hw.length + '</b> ders' + (tasks ? ' · <b>' + tasks + '</b> ek görev' : '') : 'Henüz işaret yok');
       setTile('tsStudy', acts.length ? '<b>' + acts.length + '</b> çalışma' + (acts[0].date ? ' · son: ' + esc(acts[0].date) : '') : 'Henüz çalışma yok');
     }
+    // Devam Durumu: sunucu «null» gönderirse (misafir ya da SI kapattı) kare gizlenir.
+    var at = document.querySelector('.tile[data-sec="attendCard"]'), A = d.attend;
+    var attOff = 'attend' in d && !A;
+    if (at) at.hidden = attOff;
+    if (attOff && openSec === 'attendCard') closeSheet();
+    if (!('attend' in d)) setTile('tsAttend', ld.rest ? restWait : 'Şu an alınamadı');
+    else if (A && A.pending) setTile('tsAttend', '<span class="wait">Hazırlanıyor…</span>');
+    else if (A) setTile('tsAttend', attendTile(A));
     if (growthWait(d)) setTile('tsGrowth', queued);          // öteki bölümler bitmeden hesaplanmaz
     else if (!d.exams) setTile('tsGrowth', 'Şu an alınamadı');
     else { try { setTile('tsGrowth', growthTile(d)); } catch (e) { setTile('tsGrowth', 'Net, sıra ve kazanım grafikleri'); } }
@@ -993,6 +1019,60 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (ui.lateOpen) html += '<div class="late-days">' + L.days.map(function (x) { return '<span>' + esc(x.label) + '</span>'; }).join('') + '</div>';
     box.innerHTML = html;
     $('btnLate').addEventListener('click', function () { ui.lateOpen = !ui.lateOpen; renderLate(d); });
+  }
+
+  // ── Devam Durumu (SI'nin girdiği devamsızlıklar; not ve kaydı giren veliye gelmez) ──
+  var ATTEND_PHONE_NOTE = 'Bu listede görünmeyen bir devamsızlık için kurumumuz sizi telefonla bilgilendirmiş olabilir. ' +
+    'Sorunuz olursa kurumla iletişime geçebilirsiniz.';
+  function attendLessons(A) { return (A.counts.first || 0) + (A.counts.lesson || 0); }
+  function attendTile(A) {
+    if (!A.total) return 'Bu dönem devamsızlık kaydı yok';
+    var parts = [];
+    if (A.counts.day) parts.push('<b>' + A.counts.day + '</b> gün gelmedi');
+    if (attendLessons(A)) parts.push('<b>' + attendLessons(A) + '</b> ders');
+    if (A.counts.exam) parts.push('<b>' + A.counts.exam + '</b> sınav');
+    return parts.join(' · ');
+  }
+  function sinceText(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return '';
+    var M = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    return Number(p[2]) + ' ' + M[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  function renderAttend(d) {
+    var box = $('attendCard'), A = d.attend;
+    if (!box) return;
+    if (!A) { box.innerHTML = ''; return; }
+    var head = '<h2>Devam Durumu</h2>';
+    if (A.pending) {
+      box.innerHTML = head + '<div class="empty-state"><strong>Hazırlanıyor…</strong>Devam bilgileri birkaç dakika içinde görünecek.</div>';
+      return;
+    }
+    var L = d.late && d.late.count ? d.late.count : 0;
+    var html = head + '<div class="kpis att-kpis">' +
+      '<div class="kpi"><b>' + A.counts.day + '</b><small>Tüm gün gelmedi</small></div>' +
+      '<div class="kpi"><b>' + A.counts.first + '</b><small>Birinci derse gelmedi</small></div>' +
+      '<div class="kpi"><b>' + A.counts.lesson + '</b><small>Derse gelmedi</small></div>' +
+      '<div class="kpi"><b>' + (A.counts.exam || 0) + '</b><small>Sınava gelmedi</small></div>' +
+      '<div class="kpi"><b>' + L + '</b><small>Derse geç kaldı</small></div></div>';
+    if (A.items && A.items.length) {
+      var byDay = [], last = null;
+      A.items.forEach(function (x) {
+        if (!last || last.day !== x.day) { last = { day: x.day, label: x.label, rows: [] }; byDay.push(last); }
+        last.rows.push(x);
+      });
+      html += '<div class="att-list">' + byDay.map(function (g) {
+        return '<div class="att-day"><b>' + esc(g.label) + '</b><div>' + g.rows.map(function (x) {
+          return '<span class="att-tag t-' + esc(x.type) + '">' + esc(x.text) + (x.lesson ? ' · ' + esc(x.lesson) : '') + '</span>';
+        }).join('') + '</div></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="empty-state att-none"><strong>Devamsızlık kaydı yok</strong>Bu dönem kurumumuzun girdiği bir devamsızlık bulunmuyor.</div>';
+    }
+    html += '<p class="att-note">' + esc(ATTEND_PHONE_NOTE) + '</p>' +
+      '<p class="att-foot">' + (A.since ? esc(sinceText(A.since)) + ' tarihinden bu yana. ' : '') +
+      'Geç kalma sayısı ana ekrandaki şeritle aynıdır. Bugünün kayıtları yaklaşık 15 dakika sonra görünür.</p>';
+    box.innerHTML = html;
   }
 
   // ── Sınav ve KKT sonuçları: aynı görünüm. Dikey: kartlar (ilki açık). Yatay: bütün liste tek tabloda. ──
@@ -1600,7 +1680,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   //   'exams' → Sınav Sonuçları · 'rest' → KKT, Konu ve Ödevler, geç gelme · 'analysis' → Ana Kazanım Analizi
   var PARTS = {
     exams: ['exams', 'published'],
-    rest: ['kkt', 'general', 'late', 'report', 'weights'],
+    rest: ['kkt', 'general', 'late', 'attend', 'report', 'weights'],
     analysis: ['analysis']
   };
   // Ölçüm (adres sonunda ?olc=1): her bölümün telefondan ve sunucudan geçen süresi sayfanın altında görünür.
@@ -1694,7 +1774,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       if (manual || !(before && before.exams)) {
         log(e.message || String(e), false);
         if (!(before && before.exams) && studentKey(state.activeNo) === no) {
-          ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard'].forEach(function (id) {
+          ['examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'attendCard'].forEach(function (id) {
             if ($(id)) $(id).innerHTML = '<div class="empty-state"><strong>Gösterilemedi</strong>' + esc(e.message || String(e)) + '</div>';
           });
         }
@@ -1705,7 +1785,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     }
   }
   function changedVisible(a, b) {
-    function strip(x) { return JSON.stringify([x.late, x.exams, x.kkt, x.analysis, x.general]); }
+    function strip(x) { return JSON.stringify([x.late, x.exams, x.kkt, x.analysis, x.general, x.attend]); }
     return strip(a) !== strip(b);
   }
 
@@ -1965,6 +2045,12 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     return { student: student, exams: { rows: rows, src: 'published' }, published: { updated_at: '2026-12-07T18:00:00' },
       kkt: { results: kkts, deficient: deficient, src: 'live' }, general: general,
       late: { count: 2, days: [{ label: '4 Ara Perşembe' }, { label: '19 Kas Çarşamba' }] },
+      attend: { counts: { day: 1, first: 1, lesson: 2, exam: 1 }, total: 5, since: '2026-09-01', items: [
+        { day: '2026-12-08', label: '8 Ara Salı', type: 'l', text: 'Derse gelmedi', lesson: 'Fizik' },
+        { day: '2026-11-29', label: '29 Kas Cumartesi', type: 'e', text: 'Sınava gelmedi', lesson: 'TYT Deneme 3' },
+        { day: '2026-11-21', label: '21 Kas Cuma', type: 'f', text: 'Birinci derse gelmedi', lesson: '' },
+        { day: '2026-11-21', label: '21 Kas Cuma', type: 'l', text: 'Derse gelmedi', lesson: 'Matematik' },
+        { day: '2026-10-14', label: '14 Eki Salı', type: 'd', text: 'Tüm gün gelmedi', lesson: '' }] },
       report: { published_at: '2026-12-01T10:00:00' }, weights: {}, analysis: analysis };
   }
 })();

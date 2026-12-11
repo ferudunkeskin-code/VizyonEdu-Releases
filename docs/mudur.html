@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Müdür">
 <head>
-<meta name="vz-build" content="f8186f5ec5ae">
+<meta name="vz-build" content="d33c38f7b38c">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#173f67">
@@ -146,6 +146,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
 .att-type{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--amber-bg);color:var(--amber)}
 .att-type.absent_day{background:var(--red-bg);color:var(--red)}
 .att-type.absent_first{background:#fde8e1;color:#a63d1a}
+.att-type.absent_exam{background:#ede7f7;color:#5b3a9a}
 .att-card .row-actions a,.att-card .row-actions button{display:inline-flex;align-items:center;width:auto;min-height:32px;padding:6px 10px;font-size:.76rem;margin:0;border-radius:8px;text-decoration:none}
 .wa{background:#1f9d55;color:#fff;border:0;font-weight:700}
 .wa-done{background:var(--green-bg);color:var(--green);border:1px solid #bfe3cc;font-weight:700}
@@ -1068,6 +1069,15 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
   }
   /** Veliye gidecek metin (masaüstündeki attendance_store.message ile aynı). */
   var ATT_CONTACT = 'Bilginiz dışında ise bizimle iletişime geçmenizi rica ederiz.';
+  /** «TYT Deneme 5» → «TYT Deneme 5 sınavına»; «Fizik Sınavı» → «Fizik Sınavına»; boş → «sınava» (masaüstü exam_target). */
+  function examTarget(name) {
+    var n = String(name || '').replace(/\s+/g, ' ').trim();
+    if (!n) return 'sınava';
+    var low = n.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+    if (/sınavı$/.test(low)) return n.slice(0, -1) + 'ına';
+    if (/sınav$/.test(low)) return n + 'ına';
+    return n + ' sınavına';
+  }
   function devamMessage(item, dayIso, todayIso, inst, time, parentName) {
     var when = dayIso === todayIso ? 'bugün (' + attDayText(dayIso) + ')' : attDayText(dayIso) + ' günü';
     var name = String(item.name || '').trim();
@@ -1079,6 +1089,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     if (item.type === 'absent_day') body = when + ' kursa gelmemiştir. ' + ATT_CONTACT;
     else if (item.type === 'absent_first') body = when + ' birinci derse katılmamıştır. ' + ATT_CONTACT;
     else if (item.type === 'absent_lesson') body = when + ' ' + target + ' katılmamıştır. ' + ATT_CONTACT;
+    else if (item.type === 'absent_exam') body = when + ' ' + examTarget(lesson) + ' katılmamıştır. ' + ATT_CONTACT;
     else body = when + ' ' + target + ' zamanında gelmemiştir' + (time ? ' (yoklama saati ' + time + ')' : '') + '. Bilgilerinize sunarız.';
     return (pname ? 'Sayın ' + pname + ',' : 'Sayın Veli,') + ' ' + who + ' ' + body + ' — ' + (inst || ATT_INST);
   }
