@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Müdür">
 <head>
-<meta name="vz-build" content="c939f5210ade">
+<meta name="vz-build" content="0148a144d149">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#173f67">
@@ -51,15 +51,7 @@ button.secondary{background:#eef3f8;color:var(--navy)}
 .metric.blue{--c:#2f80ed}.metric.green{--c:#27ae60}.metric.orange{--c:#f2994a}.metric.purple{--c:#9b51e0}
 
 /* sorumluluk takibi */
-.acc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
-.tile{border-radius:12px;padding:10px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);text-align:left;margin:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-weight:400}
-.tile small{font-size:.66rem;color:var(--muted);font-weight:600}
-.tile:active{transform:scale(.98)}
-.tile b{display:block;font-size:1.35rem;color:var(--navy);font-variant-numeric:tabular-nums}
-.tile span{font-size:.72rem;color:var(--muted);font-weight:650}
-.tile.red{background:var(--red-bg);border-color:#f3c3bb}.tile.red b{color:var(--red)}
-.tile.amber{background:var(--amber-bg);border-color:#f4d9a6}.tile.amber b{color:var(--amber)}
-.tile.green{background:var(--green-bg);border-color:#c9e8d5}.tile.green b{color:var(--green)}
+/* (eski «acc-tiles» kutuları kaldırıldı; kareler dosyanın sonunda) */
 .alerts{margin:0 0 12px}
 .alert{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:.82rem}
 .alert.red{background:var(--red-bg)}.alert.amber{background:var(--amber-bg)}
@@ -112,7 +104,7 @@ button.stat{margin:0;min-height:0;text-align:left;font-weight:400;border:1px das
 .logout{margin-top:6px}
 
 /* pencereler */
-.modal{position:fixed;inset:0;background:#0b1b2b88;z-index:4000;display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;background:#0b1b2b88;z-index:4500;display:flex;align-items:flex-end;justify-content:center}
 .modal[hidden]{display:none}
 .modal-sheet{background:#fff;width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
 .modal-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
@@ -188,6 +180,40 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
 .hw-tbl td.v.z{color:#b8c3cf;font-weight:600}
 .hw-tbl tr.task td{font-style:italic;background:#fbfaf6}
 .stu-sum{font-size:.72rem;color:var(--muted);font-weight:700}
+/* 12 Ara: veli sayfası düzeni — kareler ve sağdan kayan bölüm sayfası */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 4px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;
+  aspect-ratio:1.3/1;min-height:0;width:100%;margin:0;padding:12px 12px 11px;text-align:left;border-radius:16px;overflow:hidden;
+  background:#fff;color:var(--ink);border:1px solid #dfe7ee;box-shadow:0 1px 1px #173d620a,0 4px 14px #173d620d;
+  font:inherit;font-weight:400;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .18s ease}
+.tile::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--acc);opacity:.85}
+.tile:active{transform:scale(.955)}
+.tile:focus{outline:none}.tile:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}
+.tile-ic{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  color:var(--acc);background:#f1f5f9}
+@supports (background:color-mix(in srgb,red 10%,#fff)){.tile-ic{background:color-mix(in srgb,var(--acc) 11%,#fff)}}
+.tile-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile-go{position:absolute;top:13px;right:11px;color:#c3ced8;font-size:1.1rem;line-height:1}
+.tile-t{font-weight:800;font-size:.86rem;color:var(--navy);line-height:1.25}
+.tile-s{font-size:.7rem;color:var(--muted);line-height:1.3;min-height:2.6em}
+.tile-s b{color:var(--ink);font-weight:800}
+.tile-s .wait::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:5px;vertical-align:1px;animation:mpulse 1.2s ease-in-out infinite}
+@keyframes mpulse{50%{opacity:.25}}
+.sheet{position:fixed;inset:0;z-index:4000;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateX(100%);visibility:hidden;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s linear .34s;box-shadow:-12px 0 30px #0002}
+.sheet.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.22,.8,.24,1),visibility 0s}
+.sheet-bar{display:flex;align-items:center;gap:8px;padding:10px max(10px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));
+  background:linear-gradient(135deg,#173d62,#2a5f8f);color:#fff;box-shadow:0 4px 16px #173d6230;flex:0 0 auto}
+@supports (background:color-mix(in srgb,red 10%,#fff)){
+  .sheet-bar{background:linear-gradient(135deg,color-mix(in srgb,var(--sacc,#2a5f8f) 62%,#0f2a44),var(--sacc,#2a5f8f))}}
+.sheet-back{width:42px;min-height:42px;height:42px;padding:0;margin:0;border-radius:12px;background:#ffffff1f;color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.sheet-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet-head{min-width:0;flex:1}
+.sheet-head b{display:block;font-size:1.02rem;line-height:1.2}
+.sheet-head small{display:block;font-size:.74rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px max(28px,env(safe-area-inset-bottom))}
+.sheet-body>.hw-panel{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #173d620a;padding:12px 14px}
+body.sheet-open{overflow:hidden}
 
 </style>
 </head>
@@ -237,8 +263,40 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
       <section class="panel" id="accPanel">
         <div class="panel-title"><div><small>MÜDÜR TAKİBİ</small><h2>Takip</h2></div></div>
         <p class="hint" id="accLine">Yükleniyor…</p>
+        <!-- 12 Ara: veli sayfası gibi kareler; dokununca bölüm sağdan kayan sayfada açılır -->
+        <nav class="tiles" id="mTiles" aria-label="Bölümler">
+          <button type="button" class="tile" data-sec="hwAccPanel" style="--acc:#9b51e0;--i:0">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg></span><span class="tile-go">›</span>
+            <span class="tile-t">Ödev Kontrol</span><span class="tile-s" id="tsHw"></span>
+          </button>
+          <button type="button" class="tile" data-sec="stuCtlPanel" style="--acc:#2a7ab8;--i:1">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></span><span class="tile-go">›</span>
+            <span class="tile-t">Öğrenci Kontrol</span><span class="tile-s" id="tsStu"></span>
+          </button>
+          <button type="button" class="tile" data-sec="trackPanel" style="--acc:#1f8a6a;--i:2">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg></span><span class="tile-go">›</span>
+            <span class="tile-t">Öğretmen–Öğrenci Çalışma</span><span class="tile-s" id="tsTrack"></span>
+          </button>
+          <button type="button" class="tile" data-sec="attPanel" style="--acc:#a2475e;--i:3">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M9 15l2 2 4-4.5"/></svg></span><span class="tile-go">›</span>
+            <span class="tile-t">Devamsızlık</span><span class="tile-s" id="tsAtt"></span>
+          </button>
+        </nav>
+      </section>
+
+      <p class="safe-note" id="systemStatus">Bu portal yalnız «derse zamanında gelmedi» kaydı ve «veliye bildirildi» işareti yazar; başka kayıt eklemez, değiştirmez veya silmez.</p>
+      <button id="btnLogout" type="button" class="logout secondary">Oturumu Kapat</button>
+    </div>
+  </main>
+
+  <!-- Bölüm sayfası (kareye dokununca) -->
+  <div class="sheet" id="mSheet" aria-hidden="true">
+    <div class="sheet-bar">
+      <button type="button" class="sheet-back" id="mSheetBack" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sheet-head"><b id="mSheetTitle"></b><small id="mSheetSub"></small></div>
+    </div>
+    <div class="sheet-body" id="mSheetBody">
         <!-- Her aksayan iş ayrı düğme. 1) Ödev Kontrol: öğretmen başına eksik Ödev / Kontrol sayısı -->
-        <button type="button" class="group-toggle" id="btnHwAcc" aria-expanded="false">Ödev Kontrol <span class="gt-arrow">▾</span></button>
         <div class="hw-panel" id="hwAccPanel" hidden>
           <label class="grace-pick">Sayım: güncel konudan
             <select id="mzGrace" aria-label="Güncel konudan kaç konu öncesine kadar sayılsın">
@@ -259,7 +317,6 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
           <div id="hwAccBody"></div>
         </div>
         <!-- 2) Öğrenci Kontrol: öğrencinin dersleri, ana kazanımlar ve Rehberlik / Öğretmen hücreleri -->
-        <button type="button" class="group-toggle" id="btnStuCtl" aria-expanded="false">Öğrenci Kontrol <span class="gt-arrow">▾</span></button>
         <div class="hw-panel" id="stuCtlPanel" hidden>
           <label class="grace-pick">Sınıf
             <select id="stuCtlClass" aria-label="Sınıf"><option value="">— sınıf seçin —</option></select></label>
@@ -268,7 +325,6 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
           <div id="stuCtlBody"></div>
         </div>
         <!-- 3) Öğretmen–Öğrenci Çalışma: öğretmenlerin girdiği çalışmalar (son 60 güne kadar) -->
-        <button type="button" class="group-toggle" id="btnTrack" aria-expanded="false">Öğretmen–Öğrenci Çalışma <span class="gt-arrow">▾</span></button>
         <div class="hw-panel" id="trackPanel" hidden>
           <label class="grace-pick">Dönem
             <select id="trackDays" aria-label="Dönem">
@@ -278,7 +334,6 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
           <div id="trackBody"></div>
         </div>
         <!-- 4) Devamsızlık: günün gelmeyen / zamanında gelmeyen listesi, veliye WhatsApp -->
-        <button type="button" class="group-toggle" id="btnAtt" aria-expanded="false">Devamsızlık <span class="gt-arrow">▾</span></button>
         <div class="hw-panel" id="attPanel" hidden>
           <p class="hint" id="attLine"></p>
           <div class="att-bar">
@@ -294,12 +349,8 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
           </div>
           <div id="attBody"></div>
         </div>
-      </section>
-
-      <p class="safe-note" id="systemStatus">Bu portal yalnız «derse zamanında gelmedi» kaydı ve «veliye bildirildi» işareti yazar; başka kayıt eklemez, değiştirmez veya silmez.</p>
-      <button id="btnLogout" type="button" class="logout secondary">Oturumu Kapat</button>
     </div>
-  </main>
+  </div>
 
   <div class="modal" id="detailModal" hidden>
     <div class="modal-sheet">
@@ -566,6 +617,10 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
   async function openDashboard(opts) {
     opts = opts || {};
     loadAccountability({ force: !!opts.manual }).catch(function (e) { if (isAuthError(e)) sessionLost(); });
+    // Devamsızlık karesinin özeti: bugünün listesi sessizce alınır (bölüm açıkken ya da başka gün seçiliyken alınmaz).
+    if (openSecId !== 'attPanel' && (!$('attDate').value || (att && $('attDate').value === att.today))) {
+      loadAttendance().catch(function () {});
+    }
     if (!snapshot) {
       var cached = await kvGet(cacheKey());
       if (cached && cached.snapshot && cached.snapshot.counts) { snapshot = cached.snapshot; render(snapshot); }
@@ -576,6 +631,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
 
   function render(data) {
     $('updatedAt').textContent = formatDate(data.generated_at);
+    try { renderTiles(); } catch (ignoreTiles) {}
     try { if ($('stuCtlPanel') && !$('stuCtlPanel').hidden) renderStuCtl(); } catch (ignoreStu) {}
     data.cached_at = data.cached_at || Date.now();
   }
@@ -705,7 +761,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     if (!acc) return;
     if (!acc.ready) {
       $('accLine').textContent = acc.message || 'Özet hazır değil.';
-      renderHwAcc(); renderTrack();
+      renderHwAcc(); renderTrack(); renderTiles();
       return;
     }
     var s = acc.snapshot;
@@ -714,6 +770,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
       (acc.stale ? ' · <span style="color:var(--red)">özet 3 saatten eski</span>' : '');
     renderHwAcc();
     renderTrack();
+    renderTiles();
   }
 
   // ── Öğretmen–Öğrenci Çalışma: öğretmen başına çalışma sayısı; öğretmene dokununca kayıtlar ──
@@ -764,13 +821,67 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
       b.onclick = function () { var k = b.getAttribute('data-trk'); trackOpen[k] = !trackOpen[k]; renderTrack(); };
     });
   }
-  function togglePanel(panelId, btnId, onOpen) {
-    var panel = $(panelId), btn = $(btnId);
-    if (!panel || !btn) return;
-    panel.hidden = !panel.hidden;
-    btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-    var arrow = btn.querySelector('.gt-arrow'); if (arrow) arrow.textContent = panel.hidden ? '▾' : '▴';
-    if (!panel.hidden && onOpen) onOpen();
+  // ── Kareler ve bölüm sayfası (12 Ara; veli sayfasındaki düzen). Bölüm açılınca yalnız o panel görünür. ──
+  var SECS = {
+    hwAccPanel: { title: 'Ödev Kontrol', sub: 'Öğretmen başına Rehberlik / Öğretmen işaretleri', open: function () { renderHwAcc(); } },
+    stuCtlPanel: { title: 'Öğrenci Kontrol', sub: 'Sınıf seçin ya da öğrenci arayın', open: function () {
+      renderStuCtl(); if ($('stuCtlClass').value) prefetchClass($('stuCtlClass').value).catch(function () {}); } },
+    trackPanel: { title: 'Öğretmen–Öğrenci Çalışma', sub: 'Öğretmenlerin girdiği çalışmalar', open: function () { renderTrack(); } },
+    attPanel: { title: 'Devamsızlık', sub: 'Gelmeyen ve zamanında gelmeyenler · veliye bildirim', open: function () {
+      $('attEnter').hidden = true; run(null, loadAttendance); } }
+  };
+  var openSecId = '';
+  function openSec(id, tile) {
+    var sec = SECS[id];
+    if (!sec || !$(id)) return;
+    Object.keys(SECS).forEach(function (k) { if ($(k)) $(k).hidden = k !== id; });
+    openSecId = id;
+    $('mSheetTitle').textContent = sec.title;
+    $('mSheetSub').textContent = sec.sub;
+    var sheet = $('mSheet');
+    if (tile && tile.style) sheet.style.setProperty('--sacc', tile.style.getPropertyValue('--acc'));
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-open');
+    $('mSheetBody').scrollTop = 0;
+    try { history.pushState({ vzMSheet: id }, ''); } catch (e) {}
+    sec.open();
+  }
+  function closeSec() {
+    if (!openSecId) return;
+    if ($(openSecId)) $(openSecId).hidden = true;      // kapalı panel arka planda yeniden çizilmez
+    openSecId = '';
+    $('mSheet').classList.remove('open');
+    $('mSheet').setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-open');
+    renderTiles();
+  }
+  function backSec() {
+    if (history.state && history.state.vzMSheet) history.back(); else closeSec();
+  }
+  /** Karelerin altındaki kısa özet (hazır özetten; devamsızlık yalnız bugün ve yüklendiyse). */
+  function renderTiles() {
+    var wait = '<span class="wait">Yükleniyor…</span>';
+    function set(id, html) { if ($(id)) $(id).innerHTML = html; }
+    if (!acc) { set('tsHw', wait); set('tsTrack', wait); }
+    else if (!acc.ready) { set('tsHw', 'Özet hazırlanıyor'); set('tsTrack', 'Özet hazırlanıyor'); }
+    else {
+      var s = acc.snapshot, g = mzGrace(s), h = 0, o = 0;
+      if (Number(s.fmt) >= 3) {
+        (s.teachers || []).forEach(function (t) { var v = hwTeacherTotals(t, g, 'none'); h += v.hw; o += v.ctl; });
+        set('tsHw', h || o ? 'Eksik: Rehberlik <b>' + h + '</b> · Öğretmen <b>' + o + '</b>' : 'Eksik yok');
+      } else set('tsHw', 'Özet yenileniyor');
+      set('tsTrack', s.track_list ? 'Son ' + trackDays() + ' gün: <b>' + trackRows(s, trackDays()).length + '</b> çalışma' : 'Özet yenileniyor');
+    }
+    var n = ((snapshot && snapshot.students) || []).length;
+    set('tsStu', n ? '<b>' + n + '</b> öğrenci · sınıf seçip bakın' : wait);
+    if (att && att.date === att.today) {
+      var unsent = (att.items || []).filter(function (it) {
+        return (it.parents || []).length && !(it.parents || []).some(function (p) { return p.sent; });
+      }).length;
+      set('tsAtt', (att.items || []).length ? 'Bugün <b>' + att.items.length + '</b> kayıt' + (unsent ? ' · <b>' + unsent + '</b> bildirilmedi' : ' · hepsi bildirildi')
+        : 'Bugün kayıt yok');
+    } else set('tsAtt', 'Bugünün listesi');
   }
 
   // ── Ödev Kontrol düğmesi: öğretmen başına Rehberlik (H) / Öğretmen (Ok) işaretleri ──
@@ -1041,24 +1152,6 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     el.textContent = !cls || !total ? '' : done >= total ? cls + ': ' + total + ' öğrencinin tablosu hazır.' :
       cls + ': arka planda hazırlanıyor… ' + done + ' / ' + total;
   }
-  function toggleStuCtl() {
-    var panel = $('stuCtlPanel'), btn = $('btnStuCtl');
-    if (!panel || !btn) return;
-    panel.hidden = !panel.hidden;
-    btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-    var arrow = btn.querySelector('.gt-arrow'); if (arrow) arrow.textContent = panel.hidden ? '▾' : '▴';
-    renderStuCtl();
-    if (!panel.hidden && $('stuCtlClass').value) prefetchClass($('stuCtlClass').value);
-  }
-
-  function toggleHwAcc() {
-    var panel = $('hwAccPanel'), btn = $('btnHwAcc');
-    if (!panel || !btn) return;
-    panel.hidden = !panel.hidden;
-    btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-    var arrow = btn.querySelector('.gt-arrow'); if (arrow) arrow.textContent = panel.hidden ? '▾' : '▴';
-    renderHwAcc();
-  }
 
   // ───────────── Devamsızlık / geç gelenler (Devam.js) ─────────────
   var ATT_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -1112,6 +1205,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     $('attDate').max = att.today;
     $('attEnterBtn').hidden = att.date !== att.today;
     renderAttendance();
+    renderTiles();
   }
   function renderAttendance() {
     var a = att, html = '';
@@ -1199,13 +1293,12 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
   $('btnLoadManagers').onclick = function () { run(this, loadManagers); };
   $('btnLogin').onclick = function () { run(this, login); };
   $('btnRefresh').onclick = function () { run(this, function () { return openDashboard({ manual: true }); }); };
-  if ($('btnTrack')) $('btnTrack').onclick = function () { togglePanel('trackPanel', 'btnTrack', renderTrack); };
-  if ($('trackDays')) $('trackDays').onchange = renderTrack;
-  if ($('btnAtt')) $('btnAtt').onclick = function () {
-    togglePanel('attPanel', 'btnAtt', function () { $('attEnter').hidden = true; run(null, loadAttendance); });
-  };
-  if ($('btnHwAcc')) $('btnHwAcc').onclick = toggleHwAcc;
-  if ($('btnStuCtl')) $('btnStuCtl').onclick = toggleStuCtl;
+  if ($('trackDays')) $('trackDays').onchange = function () { renderTrack(); renderTiles(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#mTiles .tile'), function (b) {
+    b.onclick = function () { openSec(b.getAttribute('data-sec'), b); };
+  });
+  if ($('mSheetBack')) $('mSheetBack').onclick = backSec;
+  window.addEventListener('popstate', function () { if (openSecId) closeSec(); });
   if ($('stuCtlClass')) $('stuCtlClass').onchange = function () {
     $('stuCtlSearch').value = ''; renderStuCtl();
     prefetchClass(this.value).catch(function () {});
