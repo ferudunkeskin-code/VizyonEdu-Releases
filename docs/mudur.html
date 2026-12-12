@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Müdür">
 <head>
-<meta name="vz-build" content="d33c38f7b38c">
+<meta name="vz-build" content="c939f5210ade">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#173f67">
@@ -245,14 +245,16 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
               <option value="0">0 (güncel konu dahil)</option><option value="1">1</option><option value="2">2</option>
               <option value="3">3</option><option value="4">4</option><option value="5">5</option>
             </select> öncesine kadar</label>
-          <label class="grace-pick">Gösterilen:
-            <select id="mzLevel" aria-label="Hangi düzeydeki işaretler sayılsın">
-              <option value="none">İşlem olmayanlar</option>
-              <option value="le10">%10 ve altı (Görüşüldü yapmıyor dahil)</option>
-              <option value="le30">%30 ve altı</option>
-              <option value="le50">%50 ve altı</option>
-              <option value="le70">%70 ve altı</option>
-              <option value="full">%100 olanlar</option>
+          <label class="grace-pick">Açılan tabloda:
+            <select id="mzLevel" aria-label="Açılan tabloda hangi düzeydeki öğrenciler sayılsın">
+              <option value="any">İşlem yapılmış (her düzey)</option>
+              <option value="none">İşlem yapılmamış</option>
+              <option value="g">Yalnız Görüşüldü yapmıyor</option>
+              <option value="p10">Yalnız %10</option>
+              <option value="p30">Yalnız %30</option>
+              <option value="p50">Yalnız %50</option>
+              <option value="p70">Yalnız %70</option>
+              <option value="full">Yalnız %100</option>
             </select></label>
           <div id="hwAccBody"></div>
         </div>
@@ -772,25 +774,29 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
   }
 
   // ── Ödev Kontrol düğmesi: öğretmen başına Rehberlik (H) / Öğretmen (Ok) işaretleri ──
-  // İki seçim: pay (güncel konudan kaç konu öncesine kadar) ve düzey (işlem yok … %100). Sütunlar birbirinden bağımsız sayılır.
+  // İki seçim: pay (güncel konudan kaç konu öncesine kadar) ve düzey. Sütunlar birbirinden bağımsız sayılır.
+  // 12 Ara: öğretmen başlığı (kapalıyken) her zaman «işlem yapılmamış» sayısını gösterir; açılan tablo varsayılan olarak
+  // herhangi bir değer girilmiş öğrencileri sayar («45 / 47»); düzey seçimi yalnız tabloyu değiştirir ve tek düzeydir.
   // Özet (fmt ≥ 3) her öğrenci × konu için düzey kodu taşır: '-' yok · 'g' Görüşüldü yapmıyor · '1' %10 · '3' · '5' · '7' · 'T' tamam.
   var hwAccOpen = {};
-  var MZ_LEVEL_KEY = 'vizyon_mudur_duzey';
+  var MZ_LEVEL_KEY = 'vizyon_mudur_duzey2';   // eski «ve altı» seçimleri yeni varsayılanı ezmesin
   var LV_RANK = { '-': 0, g: 1, '1': 2, '3': 3, '5': 4, '7': 5, T: 6 };
   var LV_TEXT = { '-': 'İşlem yok', g: 'Görüşüldü yapmıyor', '1': '%10', '3': '%30', '5': '%50', '7': '%70', T: 'Tamam' };
-  var LV_NAMES = { none: 'işlem olmayan', le10: '%10 ve altı', le30: '%30 ve altı', le50: '%50 ve altı', le70: '%70 ve altı', full: '%100 olan' };
+  var LV_NAMES = { any: 'işlem yapılmış (her düzey)', none: 'işlem yapılmamış', g: 'yalnız Görüşüldü yapmıyor', p10: 'yalnız %10',
+    p30: 'yalnız %30', p50: 'yalnız %50', p70: 'yalnız %70', full: 'yalnız %100' };
+  var LV_ONLY = { g: 'g', p10: '1', p30: '3', p50: '5', p70: '7', full: 'T' };
   function mzLevel() {
     var v = null;
     try { v = localStorage.getItem(MZ_LEVEL_KEY); } catch (e) {}
-    return LV_NAMES[v] ? v : 'none';
+    return LV_NAMES[v] ? v : 'any';
   }
-  /** Kod seçilen düzeye giriyor mu? «ve altı» seçimleri birikimlidir (işlem olmayanlar dahil). */
+  /** Kod seçilen düzeye giriyor mu? any: herhangi bir değer girilmiş · none: hiç girilmemiş · öteki: yalnız o düzey. */
   function lvMatch(code, level) {
     var r = LV_RANK[code];
     if (r == null) return false;
+    if (level === 'any') return r > 0;
     if (level === 'none') return r === 0;
-    if (level === 'full') return r === 6;
-    return r <= ({ le10: 2, le30: 3, le50: 4, le70: 5 })[level];
+    return code === LV_ONLY[level];
   }
   function lvCount(codes, level) {
     var n = 0;
@@ -809,7 +815,7 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     lvTopics(t, x, g).forEach(function (r) {
       var nh = lvCount(r.h, level), nok = lvCount(r.ok, level);
       out.h += nh; out.ok += nok;
-      if (nh || nok) out.rows.push({ name: r.name, i: r.i, h: nh, ok: nok });
+      out.rows.push({ name: r.name, i: r.i, h: nh, ok: nok });     // sayılan her konu görünür («0 / 47» dahil)
     });
     return out;
   }
@@ -830,10 +836,10 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
     var c = lvSubject(t, x, g, level), n = (((t.details || {})[x.cat] || {}).lv || {}).stu;
     var total = n ? n.length : x.students;
     var head = '<h4>' + escapeHtml(subjName(x)) + ' <small>' + escapeHtml([total ? total + ' öğrenci' : '', hwTopicText(x)].filter(Boolean).join(' · ')) + '</small></h4>';
-    if (!c.rows.length) return x.topic_pos == null ? '<div class="subj">' + head + '</div>' : '';
+    if (!c.rows.length) return '<div class="subj">' + head + '</div>';
     function cell(kind, k, r) {
       return k ? '<td class="n" data-hwrow="' + kind + '" data-uid="' + escapeHtml(t.uid) + '" data-cat="' + escapeHtml(x.cat) +
-        '" data-i="' + r.i + '">' + k + ' / ' + total + ' ›</td>' : '<td class="n z">—</td>';
+        '" data-i="' + r.i + '">' + k + ' / ' + total + ' ›</td>' : '<td class="n z">0 / ' + total + '</td>';
     }
     return '<div class="subj">' + head + '<table class="hw-tbl"><thead><tr><th>Kazanım</th><th style="text-align:right">Rehberlik</th>' +
       '<th style="text-align:right">Öğretmen</th></tr></thead><tbody>' + c.rows.map(function (r) {
@@ -850,21 +856,22 @@ th{background:#edf4fa;color:#486581;font-weight:750;white-space:nowrap}
       $('hwAccBody').innerHTML = '<p class="hint warn">Özet eski biçimde: Rehberlik / Öğretmen düzeyleri yok. Özet yenilenince (en geç 30 dk) görünür.</p>';
       return;
     }
-    var full = level === 'full', word = full ? 'tamam' : 'eksik';
-    var list = (s.teachers || []).map(function (t) { return { t: t, v: hwTeacherTotals(t, g, level) }; })
+    // Başlık her zaman «işlem yapılmamış» (eksik) sayısı; tablo seçilen düzeye göre.
+    var list = (s.teachers || []).map(function (t) { return { t: t, v: hwTeacherTotals(t, g, 'none') }; })
       .sort(function (a, b) { return (b.v.hw + b.v.ctl) - (a.v.hw + a.v.ctl) || a.t.name.localeCompare(b.t.name, 'tr'); });
-    var badge = function (n) { return full ? (n ? 'green' : 'amber') : (n ? 'amber' : 'green'); };
-    $('hwAccBody').innerHTML = '<p class="hint" style="margin:0 0 6px">Sayı: öğrenci × kazanım · ' + escapeHtml(LV_NAMES[level]) + ' işaretler</p>' +
+    var badge = function (n) { return n ? 'amber' : 'green'; };
+    $('hwAccBody').innerHTML = '<p class="hint" style="margin:0 0 6px">Öğretmen satırı: işlem yapılmamış (öğrenci × kazanım) · ' +
+      'Açılan tablo: ' + escapeHtml(LV_NAMES[level]) + ' öğrenci sayısı</p>' +
       (list.length ? list.map(function (r) {
         var t = r.t, body = '';
         if (hwAccOpen[t.uid]) {
           body = '<div class="pbody">' + (t.subjects.map(function (x) { return hwSubjectHtml(t, x, g, level); }).join('') ||
-            '<p class="hint ok" style="margin:4px 0">' + (full ? 'Sayılan konularda tamam işaret yok.' : 'Eksik yok.') + '</p>') + '</div>';
+            '<p class="hint" style="margin:4px 0">Sayılan konu yok.</p>') + '</div>';
         }
         return '<div class="person"><button type="button" data-hwp="' + escapeHtml(t.uid) + '"><span><b>' + escapeHtml(t.name) + '</b></span><span class="hw-badges">' +
           '<span class="num-badge ' + badge(r.v.hw) + '">Rehberlik ' + r.v.hw + '</span>' +
           '<span class="num-badge ' + badge(r.v.ctl) + '">Öğretmen ' + r.v.ctl + '</span>' +
-          '<span class="hw-eksik">' + word + '</span></span></button>' + body + '</div>';
+          '<span class="hw-eksik">eksik</span></span></button>' + body + '</div>';
       }).join('') : '<p class="hint">Öğretmen yok.</p>');
     Array.prototype.forEach.call($('hwAccBody').querySelectorAll('[data-hwp]'), function (b) {
       b.onclick = function () { var u = b.getAttribute('data-hwp'); hwAccOpen[u] = !hwAccOpen[u]; renderHwAcc(); };
