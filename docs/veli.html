@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="c43a3cc8376b">
+<meta name="vz-build" content="b4aad4fe383e">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -369,6 +369,20 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
 .wait-tx{color:var(--muted)}
 @media (prefers-color-scheme: dark){.gr-bars .tr{background:#ffffff1c}}
 @supports not (background:color-mix(in srgb,red 10%,#fff)){.tile-ic{background:#eef4f8}}
+/* 15 Ara: Ana Kazanım — hangi sınav sayıldı (kapalıyken tek satır) */
+.ga-src{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.ga-src-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;padding:6px 2px;min-height:0;
+  background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;text-align:left;cursor:pointer}
+.ga-src-head b{color:var(--ink)}
+.ga-src-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ga-src-list li{display:flex;gap:8px;align-items:flex-start;font-size:.8rem}
+.ga-src-list li i{font-style:normal;font-weight:800;width:14px;flex:none;text-align:center}
+.ga-src-list li.ok i{color:#1e7b45}
+.ga-src-list li.no i{color:#9aa8b5}
+.ga-src-list li span{display:flex;flex-direction:column;min-width:0}
+.ga-src-list li small{color:var(--muted);font-size:.72rem}
+.ga-src-list li.no b{color:var(--muted);font-weight:600}
+
 </style>
 </head>
 <body>
@@ -495,7 +509,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   var sessionVersion = 0;
   var photos = {}, photoAsked = {};  // öğrenci fotoğrafları yalnız bellekte
   var state = emptyState();
-  var ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {} };
+  var ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {}, gaSrc: false };
 
   function emptyState() {
     return { parentCode: '', sessionToken: '', parentLabel: '', students: [], activeNo: '', liveCache: {},
@@ -557,7 +571,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     sessionVersion += 1;
     photos = {}; photoAsked = {};
     state = emptyState();
-    ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {} };   // gaOpen yoksa yeni girişte Ana Kazanım çizilemiyordu
+    ui = { kktTab: '', examSel: {}, lateOpen: false, actMore: false, gaOpen: {}, gaSrc: false };   // gaOpen yoksa yeni girişte Ana Kazanım çizilemiyordu
     try { localStorage.removeItem(KEY); } catch (e) {}
     ['who', 'indexNotice', 'lateBox', 'examCard', 'kktCard', 'analysisCard', 'topicsCard', 'homeworkCard', 'studyCard', 'growthCard', 'attendCard', 'studentSwitch'].forEach(function (id) { if ($(id)) $(id).innerHTML = ''; });
   }
@@ -1304,6 +1318,28 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   }
 
   // ── Ana Kazanım Sınav ve KKT Soru Analizi ──
+  // 15 Ara: hangi sınav hesaba katıldı? Kapalıyken tek satır; dokununca sınav sınav ✓ sayıldı / ○ ana kazanımı eklenmemiş.
+  // Eski önbellek yanıtında «sources» yoksa eski not satırı yazılır.
+  function gaSources(a) {
+    var list = Array.isArray(a.sources) ? a.sources : null;
+    if (!list) return a.unmapped ? '<p class="src">' + a.unmapped + ' sınav sorusu kurumun ana kazanımlarına henüz bağlanmadığı için sayılmadı.</p>' : '';
+    if (!list.length) return '';
+    var counted = list.filter(function (x) { return x.n > 0; }).length, missing = list.length - counted;
+    var head = 'Sınavlar: <b>' + counted + '</b> sayıldı' + (missing ? ' · <b>' + missing + '</b> ana kazanımı eklenmemiş' : '');
+    var html = '<div class="ga-src"><button type="button" class="ga-src-head" data-gasrc aria-expanded="' + !!ui.gaSrc + '">' +
+      '<span>' + head + '</span><span class="ga-arrow">' + (ui.gaSrc ? '▾' : '▸') + '</span></button>';
+    if (ui.gaSrc) {
+      html += '<ul class="ga-src-list">' + list.map(function (x) {
+        var ok = x.n > 0;
+        var note = ok ? x.n + ' soru sayıldı' + (x.m ? ' · ' + x.m + ' soru eşlenmemiş' : '')
+          : 'ana kazanımları henüz eklenmedi, sayılmadı';
+        return '<li class="' + (ok ? 'ok' : 'no') + '"><i>' + (ok ? '✓' : '○') + '</i><span><b>' + esc(x.t) + '</b><small>' + note + '</small></span></li>';
+      }).join('') + '</ul>';
+      if (missing) html += '<p class="src">Ana kazanımı eklenen sınavlar kendiliğinden hesaba katılır.</p>';
+    }
+    return html + '</div>';
+  }
+
   // Ders başlığına dokununca SI ana kazanım listesi açılır; her satırda KKT ve sınavda çıkan soru + D/Y/B.
   function gaCell(src, c) {
     if (!c || !c[0]) return '<span class="ga-cell none"><i>' + src + '</i>—</span>';
@@ -1346,8 +1382,10 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       }).join('');
       return '<div class="ga-course">' + head + '<div class="ga-rows">' + rows + '</div></div>';
     }).join('');
-    if (a.unmapped) html += '<p class="src">' + a.unmapped + ' sınav sorusu kurumun ana kazanımlarına henüz bağlanmadığı için sayılmadı.</p>';
+    html += gaSources(a);
     card.innerHTML = html;
+    var srcBtn = card.querySelector('[data-gasrc]');
+    if (srcBtn) srcBtn.addEventListener('click', function () { ui.gaSrc = !ui.gaSrc; renderAnalysis(d); });
     Array.prototype.forEach.call(card.querySelectorAll('[data-ga]'), function (b) {
       b.addEventListener('click', function () { var k = b.getAttribute('data-ga'); ui.gaOpen[k] = !ui.gaOpen[k]; renderAnalysis(d); });
     });
@@ -2014,7 +2052,8 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
         cur: { n: 2, main: 'Hücre Bölünmeleri' }, rows: [
           { n: 1, main: 'Genden Proteine', k: [14, 11, 2, 1], e: [3, 3, 0, 0], pct: 82, at: 'done' },
           { n: 2, main: 'Hücre Bölünmeleri', k: [7, 6, 1, 0], e: [3, 2, 1, 0], pct: 80, at: 'cur' },
-          { n: 3, main: 'Ekoloji', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] }] };
+          { n: 3, main: 'Ekoloji', k: [0, 0, 0, 0], e: [0, 0, 0, 0], pct: null, at: 'next' }] }],
+      sources: [{ t: 'TYT Deneme 4', n: 18, m: 0 }, { t: 'TYT Deneme 3', n: 0, m: 96 }, { t: 'TYT Deneme 2', n: 21, m: 4 }] };
     function hw(label, topics, cur, tasks) {
       return { label: label, topic_count: topics.length, homework_count: topics.filter(function (t) { return t[1]; }).length,
         rows: topics.map(function (t, i) { return { topic: t[0], h: t[1], ok: t[2], current: i === cur }; }), tasks: tasks || [] };
