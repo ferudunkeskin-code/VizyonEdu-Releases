@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="bbc3b01b9079">
+<meta name="vz-build" content="48bb4cab2cbb">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -1103,11 +1103,11 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
         return '<div class="chip"><div class="n">' + esc(s.name) + '</div><div class="s">' + cell(s) + '</div></div>';
       }).join('') + '</div>';
       return '<div class="ex-card' + (i === open ? ' open' : '') + '"><button type="button" class="ex-head" data-ex="' + group + ':' + i + '">' +
-        '<span class="ex-t"><b>' + esc(ex.title) + '</b><small>' + esc(ex.date || '') + '</small></span><span class="ex-arrow">' + (i === open ? '▾' : '▸') + '</span></button>' +
+        '<span class="ex-t"><b>' + esc(ex.title) + '</b><small>' + esc(ex.date || '') + (ex.personal ? ' · kişiye özel' : '') + '</small></span><span class="ex-arrow">' + (i === open ? '▾' : '▸') + '</span></button>' +
         '<div class="kpis"><div class="kpi"><b>' + esc(fmtNum(ex.total)) + '</b><small>Toplam net</small></div>' +
-        '<div class="kpi"><b>' + esc(fmtNum(ex.class_rank)) + '</b><small>Sınıf sırası</small></div>' +
-        '<div class="kpi"><b>' + esc(fmtNum(ex.inst_rank)) + '</b><small>Kurum sırası' + (ex.field ? ' (' + esc(ex.field) + ')' : '') + '</small></div></div>' +
-        (i === open && ex.field ? '<p class="src">Toplam net ve sıralar ' + (ex.field === 'SY' ? 'Sayısal' : ex.field === 'EA' ? 'Eşit Ağırlık' : esc(ex.field)) +
+        (ex.personal ? '</div>' : '<div class="kpi"><b>' + esc(fmtNum(ex.class_rank)) + '</b><small>Sınıf sırası</small></div>' +
+        '<div class="kpi"><b>' + esc(fmtNum(ex.inst_rank)) + '</b><small>Kurum sırası' + (ex.field ? ' (' + esc(ex.field) + ')' : '') + '</small></div></div>') +
+        (i === open && ex.field && !ex.personal ? '<p class="src">Toplam net ve sıralar ' + (ex.field === 'SY' ? 'Sayısal' : ex.field === 'EA' ? 'Eşit Ağırlık' : esc(ex.field)) +
           ' alanının dersleri ve öğrencileri içindir.</p>' : '') +
         (i === open ? chips + answersHtml(ex, group + ':' + i) + (gapsShown() ? gapsHtml(ex) : '') : '') + '</div>';
     }).join('') + '<p class="src">Telefonu yan çevirince bütün liste ders ders tek tabloda görünür.</p></div>';
@@ -1257,7 +1257,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   // KKT sonuçlarını sınav görünümüne çevir (rapordan gelen eski satırlarda net yoksa D − Y/4).
   function kktRows(res) {
     return (res || []).map(function (q) {
-      return { title: q.name, date: q.date, total: q.total, class_rank: q.class_rank, inst_rank: q.inst_rank,
+      return { title: q.name, date: q.date, total: q.total, class_rank: q.class_rank, inst_rank: q.inst_rank, personal: !!q.personal,
         answers: q.answers, answers_at: q.answers_at,
         subjects: (q.subjects || []).map(function (s) {
           var net = s.Net;
@@ -1632,7 +1632,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   function renderGrowth(d) {
     var card = $('growthCard');
     if (!card) return;
-    var html = '<h2>Gelişim Grafikleri</h2>', rows = (d.exams && d.exams.rows) || [];
+    var html = '<h2>Gelişim Grafikleri</h2>', rows = growthRows(d);
     if (!d.exams) {
       html += (d.loading || {}).exams ? '<div class="empty-state"><strong>Yükleniyor…</strong>Sınav sonuçları alınıyor.</div>'
         : '<div class="empty-state">Şu an alınamadı; ↻ ile yenileyin.</div>';
@@ -1645,8 +1645,10 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     html += growthGains(d) + growthKkt(d);
     card.innerHTML = html;
   }
+  // Kişiye özel sınavın soru sayısı ve kapsamı farklıdır: gidiş ve sıra grafiklerine katılmaz.
+  function growthRows(d) { return ((d.exams && d.exams.rows) || []).filter(function (e) { return !e.personal; }); }
   function growthTile(d) {
-    var rows = (d.exams && d.exams.rows) || [];
+    var rows = growthRows(d);
     if (!rows.length) return d.exams ? 'Grafik için sınav bekleniyor' : '';
     var s = growthSeries(rows)[0], pts = s.list.map(function (e) { return gNum(e.total); }).filter(function (v) { return v != null; });
     if (pts.length < 2) return 'Net, sıra ve kazanım grafikleri';
