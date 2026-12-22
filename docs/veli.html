@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="48bb4cab2cbb">
+<meta name="vz-build" content="724623534c92">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -1092,6 +1092,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   // ── Sınav ve KKT sonuçları: aynı görünüm. Dikey: kartlar (ilki açık). Yatay: bütün liste tek tabloda. ──
   // rows: [{title, date, total, class_rank, inst_rank, subjects: [{name, D, Y, B, Net, status}]}] — en yeni başta
   function scoreListHtml(rows, group) {
+    var FIELD_NAMES = { SY: 'Sayısal', EA: 'Eşit Ağırlık' };   // AYT: öğrencinin alanı (sınıfından)
     var key = cacheKey() + '|' + group, open = ui.examSel[key] == null ? 0 : Number(ui.examSel[key]);
     function cell(s) {
       if (s.status === 'G' || s.status === 'g') return '<span class="g">G · girmedi</span>';
@@ -1104,11 +1105,11 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       }).join('') + '</div>';
       return '<div class="ex-card' + (i === open ? ' open' : '') + '"><button type="button" class="ex-head" data-ex="' + group + ':' + i + '">' +
         '<span class="ex-t"><b>' + esc(ex.title) + '</b><small>' + esc(ex.date || '') + (ex.personal ? ' · kişiye özel' : '') + '</small></span><span class="ex-arrow">' + (i === open ? '▾' : '▸') + '</span></button>' +
-        '<div class="kpis"><div class="kpi"><b>' + esc(fmtNum(ex.total)) + '</b><small>Toplam net</small></div>' +
+        '<div class="kpis"><div class="kpi"><b>' + esc(fmtNum(ex.total)) + '</b><small>' + (FIELD_NAMES[ex.field] ? FIELD_NAMES[ex.field] + ' net' : 'Toplam net') + '</small></div>' +
         (ex.personal ? '</div>' : '<div class="kpi"><b>' + esc(fmtNum(ex.class_rank)) + '</b><small>Sınıf sırası</small></div>' +
         '<div class="kpi"><b>' + esc(fmtNum(ex.inst_rank)) + '</b><small>Kurum sırası' + (ex.field ? ' (' + esc(ex.field) + ')' : '') + '</small></div></div>') +
-        (i === open && ex.field && !ex.personal ? '<p class="src">Toplam net ve sıralar ' + (ex.field === 'SY' ? 'Sayısal' : ex.field === 'EA' ? 'Eşit Ağırlık' : esc(ex.field)) +
-          ' alanının dersleri ve öğrencileri içindir.</p>' : '') +
+        (i === open && ex.field && !ex.personal ? '<p class="src">Sıralar ' + esc(FIELD_NAMES[ex.field] || ex.field) + ' öğrencileri arasında, bu nete göredir.</p>' : '') +
+        ((ex.others || []).length ? '<p class="src">' + ex.others.map(function (o) { return esc(o[0]) + ' net <b>' + esc(fmtNum(o[1])) + '</b>'; }).join(' · ') + '</p>' : '') +
         (i === open ? chips + answersHtml(ex, group + ':' + i) + (gapsShown() ? gapsHtml(ex) : '') : '') + '</div>';
     }).join('') + '<p class="src">Telefonu yan çevirince bütün liste ders ders tek tabloda görünür.</p></div>';
     var names = [];
