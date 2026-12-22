@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="b4aad4fe383e">
+<meta name="vz-build" content="bbc3b01b9079">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -1106,7 +1106,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
         '<span class="ex-t"><b>' + esc(ex.title) + '</b><small>' + esc(ex.date || '') + '</small></span><span class="ex-arrow">' + (i === open ? '▾' : '▸') + '</span></button>' +
         '<div class="kpis"><div class="kpi"><b>' + esc(fmtNum(ex.total)) + '</b><small>Toplam net</small></div>' +
         '<div class="kpi"><b>' + esc(fmtNum(ex.class_rank)) + '</b><small>Sınıf sırası</small></div>' +
-        '<div class="kpi"><b>' + esc(fmtNum(ex.inst_rank)) + '</b><small>Kurum sırası</small></div></div>' +
+        '<div class="kpi"><b>' + esc(fmtNum(ex.inst_rank)) + '</b><small>Kurum sırası' + (ex.field ? ' (' + esc(ex.field) + ')' : '') + '</small></div></div>' +
+        (i === open && ex.field ? '<p class="src">Toplam net ve sıralar ' + (ex.field === 'SY' ? 'Sayısal' : ex.field === 'EA' ? 'Eşit Ağırlık' : esc(ex.field)) +
+          ' alanının dersleri ve öğrencileri içindir.</p>' : '') +
         (i === open ? chips + answersHtml(ex, group + ':' + i) + (gapsShown() ? gapsHtml(ex) : '') : '') + '</div>';
     }).join('') + '<p class="src">Telefonu yan çevirince bütün liste ders ders tek tabloda görünür.</p></div>';
     var names = [];
