@@ -65,9 +65,9 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
       '<span class="kh-bar"><i style="width:' + (max ? Math.round(a.toplam / max * 100) : 0) + '%"></i></span></button>';
     if (open) {
       h += '<div class="kh-body">';
-      if (teacher && a.toplam) {
+      if (a.toplam) {
         var ys = years(a), top = Math.max.apply(null, ys.map(function (y) { return y[1]; }));
-        h += '<div class="kh-years" role="img" aria-label="Yıllara göre soru sayısı: ' + ys.map(function (y) { return y[0] + ': ' + y[1]; }).join(', ') + '">' +
+        h += '<div class="kh-cap">Yıllara göre soru sayısı</div><div class="kh-years" role="img" aria-label="Yıllara göre soru sayısı: ' + ys.map(function (y) { return y[0] + ': ' + y[1]; }).join(', ') + '">' +
           ys.map(function (y) { return '<span><em>' + y[1] + '</em><i style="height:' + Math.round(y[1] / top * 34) + 'px"></i>' + y[0].slice(2) + '</span>'; }).join('') + '</div>';
       }
       h += a.alt_kazanimlar.map(function (s) {
@@ -111,7 +111,7 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
     '.kh-bar{grid-column:1/-1;height:5px;background:#e9eff4;border-radius:3px;overflow:hidden;margin-top:3px}.kh-bar i{display:block;height:100%;background:#2a7ab8;border-radius:3px}' +
     '.kh-body{padding:0 0 12px 12px}.kh-sub{padding:8px 0;border-top:1px dashed #e0e8ef}.kh-sub:first-child{border-top:0}.kh-sub>div{display:flex;justify-content:space-between;gap:12px;font-size:.84rem}' +
     '.kh-sub b{font-weight:600}.kh-sub span{white-space:nowrap;color:#33475a}.kh-sub i{font-style:normal;color:#6b7c8b}.kh-sub p{font-size:.78rem;line-height:1.45;color:#5b6d7d;margin-top:2px}.kh-sub.hit b{background:#ffefb8}' +
-    '.kh-years{display:flex;gap:5px;align-items:flex-end;margin:0 0 10px;max-width:420px}.kh-years span{flex:1;text-align:center;font-size:.7rem;color:#5b6d7d}.kh-years em{display:block;font-style:normal;color:#33475a}.kh-years i{display:block;background:#2a7ab8;border-radius:3px 3px 0 0;margin-bottom:2px}' +
+    '.kh-cap{font-size:.76rem;color:#5b6d7d;margin:0 0 4px}.kh-years{display:flex;gap:5px;align-items:flex-end;margin:0 0 10px;max-width:420px}.kh-years span{flex:1;text-align:center;font-size:.7rem;color:#5b6d7d}.kh-years em{display:block;font-style:normal;color:#33475a}.kh-years i{display:block;background:#2a7ab8;border-radius:3px 3px 0 0;margin-bottom:2px}' +
     '.kh-prog{margin-top:8px;font-size:.76rem;line-height:1.5;color:#5b6d7d}.kh-empty{padding:18px 0;color:#5b6d7d}.kh-foot{margin-top:14px;font-size:.76rem;line-height:1.5;color:#5b6d7d}.kh-foot p+p{margin-top:8px}' +
     '.kh button:focus-visible,.kh-q:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}';
 
