@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="46eed094a747">
+<meta name="vz-build" content="b9ac57cf7017">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -809,6 +809,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
 
   function renderLive() {
     var st = activeStudent();
+    tipAuto();
     $('liveArea').hidden = !st;
     if (!st) {
       if (!state.isAdmin && !state.students.length) {
@@ -819,7 +820,6 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var d = state.liveCache[cacheKey()] || null;
     renderWho(st, d);
     animateTiles();
-    tipAuto();
     if (!d) {
       $('indexNotice').innerHTML = '';
       $('lateBox').innerHTML = '';
@@ -1009,7 +1009,9 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       list.forEach(function (f) { f(ok); });
     }
     s.onload = end; s.onerror = end;
-    s.src = HARITA_URL;
+    // Yapı kimliği: sayfa yenilenince telefonda kalmış eski dosya kullanılmaz.
+    var build = document.querySelector('meta[name="vz-build"]');
+    s.src = HARITA_URL + (build && build.content ? '?v=' + encodeURIComponent(build.content) : '');
     document.head.appendChild(s);
   }
   function openHarita(box, opts) {
@@ -1049,20 +1051,23 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     $('tipShow').focus({ preventScroll: true });
   }
   function tipClose() { $('tip').hidden = true; }
-  // Yalnız bir kez, ana ekrandayken: bölüm ya da video açıksa veya alttaki şerit («Ana ekrana ekleyin», «Yeni sürüm») görünüyorsa beklenir.
+  // Sayfa açılışında bir kez; yönetim girişinde de çıkar. Bölüm, video ya da alttaki şerit («Ana ekrana ekleyin», «Yeni sürüm»)
+  // açıksa vazgeçilmez, kapanması beklenir.
   function tipBusy() {
     var g = $('vzGuard');
     return !!openSec || !$('vbox').hidden || document.visibilityState === 'hidden' || !!(g && g.style.display === 'block');
   }
   function tipAuto() {
-    if (tipAsked || state.isAdmin || !$('tip') || tipStore().off) return;
+    if (tipAsked || !$('tip') || tipStore().off) return;
     tipAsked = true;
-    var left = 30;
     setTimeout(function wait() {
-      if ($('liveArea').hidden || $('sessionArea').hidden) { tipAsked = false; return; }
-      if (openSec) return;                       // veli işine başlamış; araya girilmez
-      if (tipBusy()) { if (left-- > 0) setTimeout(wait, 1000); return; }
-      loadHarita(function (ok) { if (ok && !tipBusy() && !$('sessionArea').hidden) tipOpen(); });
+      if ($('sessionArea').hidden) { tipAsked = false; return; }     // çıkış yapıldı; yeni girişte yeniden denenir
+      if (!$('tip').hidden || tipStore().off) return;
+      if (tipBusy()) { setTimeout(wait, 1000); return; }
+      loadHarita(function (ok) {
+        if (!ok) return;
+        if (tipBusy()) setTimeout(wait, 1000); else if (!$('sessionArea').hidden) tipOpen();
+      });
     }, 1200);
   }
   if ($('tip')) {
