@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="16c534f8c710">
+<meta name="vz-build" content="46eed094a747">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -327,6 +327,25 @@ body.land .ex-table-wrap{display:block}
   background:var(--navy,#173d62);color:#fff;font-size:.7rem;flex:none}
 .sheet-video small{margin-left:auto;color:var(--muted,#6b7b8c);font-weight:600;font-size:.74rem}
 .video-link{display:block;margin:12px auto 0;border:0;background:none;color:var(--navy,#173d62);font-weight:700;font-size:.86rem;text-decoration:underline;cursor:pointer}
+.tip{position:fixed;inset:0;z-index:3900;background:rgba(9,26,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.tip[hidden],.tip [hidden]{display:none!important}
+.tip-in{width:min(100%,460px);max-height:100%;overflow:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0b1d2e40;animation:tipIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes tipIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tip-in{animation:none}}
+.tip-top{display:flex;align-items:center;gap:11px}.tip-top>div{flex:1;min-width:0}
+.tip-top b{display:block;color:var(--navy);font-size:.92rem}.tip-top small{display:block;color:var(--muted);font-size:.74rem;margin-top:1px}
+.tip-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#e8f1f9;color:#2a5f8f}
+.tip-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tip .tip-x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;padding:0;border:0;border-radius:50%;background:none;color:#5b6d7d;font-size:1.05rem}
+.tip .tip-q{margin:14px 0 0;font-size:1.06rem;line-height:1.42;font-weight:700;color:var(--ink)}
+.tip-a{margin-top:12px;padding:12px;border-radius:12px;background:#f4f8fb}
+.tip-a .kh-years{margin-top:6px;margin-bottom:0}
+.tip-row{display:flex;gap:8px;margin-top:16px}
+.tip .tip-row button{flex:1;min-height:46px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:.88rem}
+.tip .tip-main{border:1px solid #173d62;background:#173d62;color:#fff}.tip .tip-2{border:1px solid #d5e0ea;background:#fff;color:#173d62}
+.tip label.tip-off{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:9px;margin:10px 0 -4px;min-height:40px;font-size:.82rem;font-weight:500;color:#4d6172}
+.tip .tip-off input{width:19px;height:19px;min-height:0;margin:0;padding:0;flex:none}
+.tip-link{grid-column:1/-1;margin:0}
 .vbox{position:fixed;inset:0;z-index:6000;background:rgba(6,18,30,.82);display:flex;align-items:center;justify-content:center;padding:12px}
 .vbox[hidden]{display:none}
 .vbox-in{width:min(100%,430px);max-height:100%;display:flex;flex-direction:column;background:#0b1d2e;border-radius:16px;overflow:hidden}
@@ -469,6 +488,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
             <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7z"/><path d="M9 4.5V17M15 7v12.5"/></svg></span>
             <span class="tile-t">Kazanım Haritaları</span><span class="tile-s">YKS'de hangi konudan kaç soru soruldu? (2018–2026)</span><span class="tile-go">›</span>
           </button>
+          <button type="button" class="video-link tip-link" id="btnTip">Bir bilgi sorusu göster</button>
         </nav>
         <button type="button" class="video-link" data-video="login">▶ Sayfayı telefonun ana ekranına ekleme (kısa video)</button>
       </div>
@@ -484,6 +504,24 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     <div class="vbox-in">
       <div class="vbox-bar"><b id="vboxTitle"></b><button type="button" id="vboxClose" aria-label="Kapat">✕</button></div>
       <video id="vboxVideo" controls playsinline preload="none"></video>
+    </div>
+  </div>
+  <!-- «Biliyor musunuz?» (25 Ara): içerik Kazanım Haritaları verisinden, tarayıcıda seçilir -->
+  <div class="tip" id="tip" hidden role="dialog" aria-modal="true" aria-labelledby="tipQ">
+    <div class="tip-in kh">
+      <div class="tip-top">
+        <span class="tip-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.5c-.9.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/></svg></span>
+        <div><b>Biliyor musunuz?</b><small id="tipWhen"></small></div>
+        <button type="button" class="tip-x" id="tipClose" aria-label="Kapat">✕</button>
+      </div>
+      <p class="tip-q" id="tipQ"></p>
+      <div class="tip-a" id="tipA" aria-live="polite" hidden></div>
+      <div class="tip-row">
+        <button type="button" class="tip-main" id="tipShow">Yanıtı göster</button>
+        <button type="button" class="tip-main" id="tipMore" hidden>Daha fazla bilgi</button>
+        <button type="button" class="tip-2" id="tipNext">Başka soru</button>
+      </div>
+      <label class="tip-off"><input type="checkbox" id="tipOff"> Açılışta gösterme</label>
     </div>
   </div>
   <div class="sheet" id="sheet" aria-hidden="true">
@@ -781,6 +819,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var d = state.liveCache[cacheKey()] || null;
     renderWho(st, d);
     animateTiles();
+    tipAuto();
     if (!d) {
       $('indexNotice').innerHTML = '';
       $('lateBox').innerHTML = '';
@@ -958,29 +997,98 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   // ── Kazanım Haritaları (Bilgilendirme): ekran ve veri GitHub sayfasındaki tek dosyadadır; yalnız bölüm açılınca iner.
   // Öğrenci verisiyle bağı yoktur, sunucuya istek gitmez. Kaynak: VizyonEdu_Yayin/kazanim_haritalari.
   var HARITA_URL = 'https://ferudunkeskin-code.github.io/VizyonEdu-Releases/videolar/kazanim_haritalari.js';
-  function openHarita(box, opts) {
-    if (!box) return;
-    if (window.VZ_HARITA) { window.VZ_HARITA.mount(box, opts); return; }
-    box.innerHTML = '<p class="hint">Yükleniyor…</p>';
-    if (openHarita.busy) return;
-    openHarita.busy = true;
+  function loadHarita(done) {
+    if (window.VZ_HARITA) { done(true); return; }
+    loadHarita.wait = (loadHarita.wait || []).concat(done);
+    if (loadHarita.wait.length > 1) return;
     var s = document.createElement('script');
-    function done() {
-      openHarita.busy = false;
-      if (window.VZ_HARITA) { window.VZ_HARITA.mount(box, opts); return; }
-      if (s.parentNode) s.parentNode.removeChild(s);
-      box.innerHTML = '<p class="hint">Kazanım haritaları alınamadı. İnternet bağlantınızı kontrol edin.</p><button type="button" class="secondary">Yeniden dene</button>';
-      box.querySelector('button').addEventListener('click', function () { openHarita(box, opts); });
+    function end() {
+      var ok = !!window.VZ_HARITA, list = loadHarita.wait;
+      loadHarita.wait = [];
+      if (!ok && s.parentNode) s.parentNode.removeChild(s);
+      list.forEach(function (f) { f(ok); });
     }
-    s.onload = done; s.onerror = done;
+    s.onload = end; s.onerror = end;
     s.src = HARITA_URL;
     document.head.appendChild(s);
+  }
+  function openHarita(box, opts) {
+    if (!box) return;
+    if (!window.VZ_HARITA) box.innerHTML = '<p class="hint">Yükleniyor…</p>';
+    loadHarita(function (ok) {
+      if (ok) { window.VZ_HARITA.mount(box, opts); return; }
+      box.innerHTML = '<p class="hint">Kazanım haritaları alınamadı. İnternet bağlantınızı kontrol edin.</p><button type="button" class="secondary">Yeniden dene</button>';
+      box.querySelector('button').addEventListener('click', function () { openHarita(box, opts); });
+    });
+  }
+
+  // ── «Biliyor musunuz?» (25 Ara): sayfa açılınca Kazanım Haritaları'ndan rastgele bir soru. «Açılışta gösterme» bu telefonda saklanır.
+  var TIP_KEY = 'vizyonedu_veli_bilgi_v1', tipQ = null, tipAsked = false, mapGo = null;
+  function tipStore(change) {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(TIP_KEY) || '{}') || {}; } catch (e) {}
+    if (change) { Object.keys(change).forEach(function (k) { s[k] = change[k]; }); try { localStorage.setItem(TIP_KEY, JSON.stringify(s)); } catch (e2) {} }
+    return s;
+  }
+  function tipNext() {
+    var s = tipStore(), seen = Array.isArray(s.seen) ? s.seen : [];
+    tipQ = window.VZ_HARITA && window.VZ_HARITA.question ? window.VZ_HARITA.question(Math.random, seen) : null;
+    if (!tipQ) return false;
+    tipStore({ seen: seen.concat(tipQ.id).slice(-60) });
+    $('tipQ').innerHTML = tipQ.soru;
+    $('tipWhen').textContent = tipQ.donem; $('tipWhen').hidden = !tipQ.donem;
+    $('tipA').innerHTML = ''; $('tipA').hidden = true;
+    $('tipShow').hidden = false; $('tipMore').hidden = true;
+    return true;
+  }
+  function tipOpen() {
+    window.VZ_HARITA.addCss(document);
+    if (!tipNext()) return;
+    $('tipOff').checked = !!tipStore().off;
+    $('tip').hidden = false;
+    $('tipShow').focus({ preventScroll: true });
+  }
+  function tipClose() { $('tip').hidden = true; }
+  // Yalnız bir kez, ana ekrandayken: bölüm ya da video açıksa veya alttaki şerit («Ana ekrana ekleyin», «Yeni sürüm») görünüyorsa beklenir.
+  function tipBusy() {
+    var g = $('vzGuard');
+    return !!openSec || !$('vbox').hidden || document.visibilityState === 'hidden' || !!(g && g.style.display === 'block');
+  }
+  function tipAuto() {
+    if (tipAsked || state.isAdmin || !$('tip') || tipStore().off) return;
+    tipAsked = true;
+    var left = 30;
+    setTimeout(function wait() {
+      if ($('liveArea').hidden || $('sessionArea').hidden) { tipAsked = false; return; }
+      if (openSec) return;                       // veli işine başlamış; araya girilmez
+      if (tipBusy()) { if (left-- > 0) setTimeout(wait, 1000); return; }
+      loadHarita(function (ok) { if (ok && !tipBusy() && !$('sessionArea').hidden) tipOpen(); });
+    }, 1200);
+  }
+  if ($('tip')) {
+    $('tipClose').addEventListener('click', tipClose);
+    $('tip').addEventListener('click', function (e) { if (e.target === $('tip')) tipClose(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipClose(); });
+    $('tipShow').addEventListener('click', function () {
+      $('tipA').innerHTML = tipQ.yanit; $('tipA').hidden = false;
+      $('tipShow').hidden = true; $('tipMore').hidden = false;
+      $('tipMore').focus({ preventScroll: true });
+    });
+    $('tipNext').addEventListener('click', tipNext);
+    $('tipOff').addEventListener('change', function () { tipStore({ off: this.checked }); });
+    $('tipMore').addEventListener('click', function () {
+      mapGo = { alan: tipQ.alan, sira: tipQ.sira };
+      tipClose(); openSheet('mapCard');
+    });
+    $('btnTip').addEventListener('click', function () {
+      loadHarita(function (ok) { if (ok) tipOpen(); else openSheet('mapCard'); });
+    });
   }
   function openSheet(id) {
     if (!SECTIONS[id]) return;
     Object.keys(SECTIONS).forEach(function (k) { $(k).classList.toggle('on', k === id); });
     openSec = id;
-    if (id === 'mapCard') openHarita($('mapCard'), {});
+    if (id === 'mapCard') { openHarita($('mapCard'), { go: mapGo }); mapGo = null; }
     if (id === 'growthCard') {
       // Gelişim Grafikleri yalnız açılınca çizilir.
       try { renderGrowthLazy(state.liveCache[cacheKey()] || null, true); } catch (e) {

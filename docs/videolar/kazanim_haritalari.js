@@ -35,9 +35,14 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
     });
     return Object.keys(sum).sort().map(function (y) { return [y, sum[y]]; });
   }
+  function yearsHtml(a) {
+    var ys = years(a), top = Math.max.apply(null, ys.map(function (y) { return y[1]; })) || 1;
+    return '<div class="kh-cap">Yıllara göre soru sayısı</div><div class="kh-years" role="img" aria-label="Yıllara göre soru sayısı: ' + ys.map(function (y) { return y[0] + ': ' + y[1]; }).join(', ') + '">' +
+      ys.map(function (y) { return '<span><em>' + y[1] + '</em><i style="height:' + Math.round(y[1] / top * 34) + 'px"></i>' + y[0].slice(2) + '</span>'; }).join('') + '</div>';
+  }
   function split(m, a) {
     return m.sayi_kolonlari.filter(function (k) { return a.osym_soru_sayisi[k]; })
-      .map(function (k) { return k + ' ' + a.osym_soru_sayisi[k]; }).join(' · ');
+      .map(function (k) { return k + ': ' + a.osym_soru_sayisi[k]; }).join(' · ');
   }
   function subCount(s, teacher) {
     var ek = s.ek_soru || 0;
@@ -65,11 +70,7 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
       '<span class="kh-bar"><i style="width:' + (max ? Math.round(a.toplam / max * 100) : 0) + '%"></i></span></button>';
     if (open) {
       h += '<div class="kh-body">';
-      if (a.toplam) {
-        var ys = years(a), top = Math.max.apply(null, ys.map(function (y) { return y[1]; }));
-        h += '<div class="kh-cap">Yıllara göre soru sayısı</div><div class="kh-years" role="img" aria-label="Yıllara göre soru sayısı: ' + ys.map(function (y) { return y[0] + ': ' + y[1]; }).join(', ') + '">' +
-          ys.map(function (y) { return '<span><em>' + y[1] + '</em><i style="height:' + Math.round(y[1] / top * 34) + 'px"></i>' + y[0].slice(2) + '</span>'; }).join('') + '</div>';
-      }
+      if (a.toplam) h += yearsHtml(a);
       h += a.alt_kazanimlar.map(function (s) {
         return '<div class="kh-sub' + (mark[s.sira] ? ' hit' : '') + '"><div><b>' + esc(s.ad) + '</b><span>' + subCount(s, teacher) + '</span></div><p>' + esc(s.aciklama) + '</p></div>';
       }).join('');
@@ -113,18 +114,91 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
     '.kh-sub b{font-weight:600}.kh-sub span{white-space:nowrap;color:#33475a}.kh-sub i{font-style:normal;color:#6b7c8b}.kh-sub p{font-size:.78rem;line-height:1.45;color:#5b6d7d;margin-top:2px}.kh-sub.hit b{background:#ffefb8}' +
     '.kh-cap{font-size:.76rem;color:#5b6d7d;margin:0 0 4px}.kh-years{display:flex;gap:5px;align-items:flex-end;margin:0 0 10px;max-width:420px}.kh-years span{flex:1;text-align:center;font-size:.7rem;color:#5b6d7d}.kh-years em{display:block;font-style:normal;color:#33475a}.kh-years i{display:block;background:#2a7ab8;border-radius:3px 3px 0 0;margin-bottom:2px}' +
     '.kh-prog{margin-top:8px;font-size:.76rem;line-height:1.5;color:#5b6d7d}.kh-empty{padding:18px 0;color:#5b6d7d}.kh-foot{margin-top:14px;font-size:.76rem;line-height:1.5;color:#5b6d7d}.kh-foot p+p{margin-top:8px}' +
+    '.kh-ans{list-style:none;margin:6px 0 0;padding:0}.kh-ans li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #e6edf3;line-height:1.35}.kh-ans li:first-child{border-top:0}.kh-ans b{white-space:nowrap}' +
+    '.kh-big{font-size:.84rem;color:#5b6d7d}.kh-big b{font-size:1.35rem;color:#173d62;margin-right:6px}.kh-small{font-size:.76rem;color:#5b6d7d;margin-top:8px}' +
+    '.kh .kh-row{scroll-margin-top:10px}' +
     '.kh button:focus-visible,.kh-q:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}';
+
+  function addCss(doc) {
+    if (doc.getElementById('khCss')) return;
+    var css = doc.createElement('style'); css.id = 'khCss'; css.textContent = CSS; doc.head.appendChild(css);
+  }
+
+  /* ── «Biliyor musunuz?»: haritadaki sayılardan rastgele bir soru. rnd: 0–1 üreteci; seen: son sorulanların kimlikleri. ── */
+  function tr(name) { return '«' + esc(name) + '»'; }
+  function rowsHtml(list) { return '<ul class="kh-ans">' + list.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + ' soru</b></li>'; }).join('') + '</ul>'; }
+  var MAKERS = {
+    // Konudan kaç soru çıktı?
+    kac: function (m, ders, pick) {
+      var a = pick(m.ana_kazanimlar.filter(function (x) { return x.toplam >= 3; }));
+      return a && { key: a.sira, sira: a.sira, soru: ders + ' dersinde ' + tr(a.ad) + ' konusundan kaç soru çıktı?',
+        yanit: '<p class="kh-big"><b>' + a.toplam + ' soru</b> <span>' + esc(split(m, a)) + '</span></p>' + yearsHtml(a) };
+    },
+    // Bir testte en çok sorulan konu
+    encok: function (m, ders, pick) {
+      var k = pick(m.sayi_kolonlari), name = /^(TYT|AYT)$/.test(k) ? k + ' ' + ders : k;
+      var l = m.ana_kazanimlar.slice().sort(function (x, y) { return y.osym_soru_sayisi[k] - x.osym_soru_sayisi[k] || x.sira - y.sira; });
+      var n = l[0].osym_soru_sayisi[k];
+      if (l.filter(function (x) { return x.osym_soru_sayisi[k] === n; }).length > 1) return null;      // eşitlik varsa sorulmaz
+      return { key: k, sira: l[0].sira, soru: esc(name) + ' sorularında en çok hangi konu soruldu?',
+        yanit: '<p>En çok sorulan üç konu:</p>' + rowsHtml(l.slice(0, 3).map(function (x) { return [x.ad, x.osym_soru_sayisi[k]]; })) };
+    },
+    // İki konudan hangisi?
+    hangisi: function (m, ders, pick) {
+      var l = m.ana_kazanimlar.filter(function (x) { return x.toplam >= 3; }), a = pick(l);
+      var b = a && pick(l.filter(function (x) { return Math.abs(x.toplam - a.toplam) >= 2; }));
+      if (!a || !b) return null;
+      var win = a.toplam > b.toplam ? a : b, lose = win === a ? b : a;
+      return { key: a.sira + '-' + b.sira, sira: win.sira, soru: tr(a.ad) + ' ve ' + tr(b.ad) + ': ' + ders + ' dersinde hangisinden daha çok soru çıktı?',
+        yanit: rowsHtml([[win.ad, win.toplam], [lose.ad, lose.toplam]]) };
+    },
+    // Her yıl soru gelen konular
+    heryil: function (m, ders) {
+      var l = m.ana_kazanimlar.filter(function (x) { return years(x).every(function (y) { return y[1] > 0; }); });
+      if (!l.length || l.length > 5) return null;
+      l.sort(function (x, y) { return y.toplam - x.toplam; });
+      return { key: '', sira: l[0].sira, soru: ders + ' dersinde her yıl soru gelen ' + (l.length > 1 ? l.length + ' konu hangileri?' : 'konu hangisi?'),
+        yanit: rowsHtml(l.map(function (x) { return [x.ad, x.toplam]; })) };
+    },
+    // Son sınavda neler soruldu?
+    son: function (m, ders, pick) {
+      var k = pick(m.sayi_kolonlari), name = /^(TYT|AYT)$/.test(k) ? k + ' ' + ders : k;
+      var y = Object.keys(m.ana_kazanimlar[0].yillara_gore[k]).sort().pop();
+      var l = m.ana_kazanimlar.filter(function (x) { return x.yillara_gore[k][y]; });
+      if (!l.length || l.length > 7) return null;
+      l.sort(function (x, z) { return z.yillara_gore[k][y] - x.yillara_gore[k][y] || x.sira - z.sira; });
+      return { key: k, sira: 0, tek: true, soru: y + ' sınavında ' + esc(name) + ' soruları hangi konulardan geldi?',
+        yanit: rowsHtml(l.map(function (x) { return [x.ad, x.yillara_gore[k][y]]; })) };
+    }
+  };
+  var TYPES = ['kac', 'kac', 'encok', 'hangisi', 'hangisi', 'heryil', 'son'];
+  function question(rnd, seen) {
+    var all = maps(), q = null;
+    rnd = rnd || Math.random; seen = seen || [];
+    function pick(l) { return l.length ? l[Math.min(l.length - 1, Math.floor(rnd() * l.length))] : null; }
+    if (!all.length) return null;
+    for (var i = 0; i < 60; i++) {
+      var m = pick(all), type = pick(TYPES), x = MAKERS[type](m, esc(SHORT[m.alan] || m.alan), pick);
+      if (!x) continue;
+      x.id = type + '|' + m.alan + '|' + x.key; x.alan = m.alan;
+      x.donem = x.tek ? '' : '2018–2026 sınavları';
+      if (m.alan === 'Felsefe') x.yanit += '<p class="kh-small">Din Kültürü yerine çözülen ek felsefe soruları da dahildir.</p>';
+      q = x;
+      if (seen.indexOf(x.id) < 0) break;
+    }
+    return q;
+  }
 
   function mount(box, opts) {
     opts = opts || {};
     var all = maps(), doc = box.ownerDocument, teacher = !!opts.teacher;
     if (!all.length) { box.innerHTML = '<p>Kazanım haritaları şu an gösterilemedi.</p>'; return; }
-    if (!doc.getElementById('khCss')) {
-      var css = doc.createElement('style'); css.id = 'khCss'; css.textContent = CSS; doc.head.appendChild(css);
-    }
+    addCss(doc);
     var st = box._kh, want = areaOf(opts.subject);
     if (!st) st = box._kh = { alan: want || all[0].alan, order: 'soru', query: '', open: {}, want: want };
     else if (want && want !== st.want) { st.alan = want; st.want = want; st.query = ''; st.open = {}; }   // öğretmen dersini değiştirdi
+    var go = opts.go;                        // «Daha fazla bilgi»: sorunun dersi ve konusu açık gelir
+    if (go) { st.alan = go.alan; st.query = ''; st.open = {}; if (go.sira) st.open[go.sira] = true; }
     function cur() { return all.filter(function (m) { return m.alan === st.alan; })[0] || all[0]; }
     function drawList() { box.querySelector('.kh-list').innerHTML = listHtml(cur(), st, teacher); }
     function draw() {
@@ -142,6 +216,8 @@ window.VZ_HARITA_VERI=[{"alan":"Biyoloji","olusturma":"2026-12-25","sayi_kolonla
       else if (order) { st.order = order; draw(); focus('[data-kh-order="' + order + '"]'); }
     };
     draw();
+    var at = go && go.sira ? box.querySelector('[data-kh="' + go.sira + '"]') : null;
+    if (at && at.scrollIntoView) setTimeout(function () { at.scrollIntoView({ block: 'start' }); }, 60);
   }
-  root.VZ_HARITA = { mount: mount, areaOf: areaOf, visible: visible, listHtml: listHtml, headHtml: headHtml, maps: maps, years: years };
+  root.VZ_HARITA = { mount: mount, areaOf: areaOf, visible: visible, listHtml: listHtml, headHtml: headHtml, maps: maps, years: years, question: question, addCss: addCss };
 })(typeof window !== 'undefined' ? window : this);
