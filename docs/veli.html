@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr" data-vz-app="VizyonEdu Veli">
 <head>
-<meta name="vz-build" content="724623534c92">
+<meta name="vz-build" content="16c534f8c710">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#173d62">
@@ -285,6 +285,10 @@ body.land .ex-table-wrap{display:block}
 .tile-s .wait::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:5px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
 .tile-s .wait.q::before{animation:none;background:#c3ced8}
 .tile-dot{position:absolute;top:10px;right:22px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#f2a93b;color:#fff;font-size:.6rem;font-weight:800;display:grid;place-items:center}
+.tiles-h{grid-column:1/-1;margin:8px 2px 0;font-size:.78rem;font-weight:800;color:var(--navy)}
+.tile.tile-wide{grid-column:1/-1;aspect-ratio:auto;min-height:68px;justify-content:center;padding:12px 28px 12px 54px}
+.tile-wide .tile-ic{top:50%;transform:translateY(-50%);left:12px}
+.tile-wide .tile-s{min-height:0}
 .tiles.enter .tile{animation:tileIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes tileIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media (max-width:340px){.tiles{gap:7px}.tile{padding:8px}.tile-ic{width:28px;height:28px;top:9px;left:8px}.tile-t{font-size:.72rem}.tile-s{font-size:.6rem}}
@@ -460,6 +464,11 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
             <span class="tile-ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M9 15l2 2 4-4.5"/></svg></span>
             <span class="tile-t">Devam Durumu</span><span class="tile-s" id="tsAttend"></span><span class="tile-go">›</span>
           </button>
+          <h3 class="tiles-h">Bilgilendirme</h3>
+          <button type="button" class="tile tile-wide" data-sec="mapCard" style="--acc:#2a5f8f;--i:8">
+            <span class="tile-ic"><svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7z"/><path d="M9 4.5V17M15 7v12.5"/></svg></span>
+            <span class="tile-t">Kazanım Haritaları</span><span class="tile-s">YKS'de hangi konudan kaç soru soruldu? (2018–2026)</span><span class="tile-go">›</span>
+          </button>
         </nav>
         <button type="button" class="video-link" data-video="login">▶ Sayfayı telefonun ana ekranına ekleme (kısa video)</button>
       </div>
@@ -494,6 +503,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
       <section class="card sec-card" id="studyCard"></section>
       <section class="card sec-card" id="growthCard"></section>
       <section class="card sec-card" id="attendCard"></section>
+      <section class="card sec-card" id="mapCard"></section>
     </div>
   </div>
 
@@ -809,7 +819,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
   var SECTIONS = { examCard: 'Sınav Sonuçları', kktCard: 'KKT · Konu Kavrama Testleri',
     analysisCard: 'Ana Kazanım Sınav ve KKT Soru Analizi', growthCard: 'Gelişim Grafikleri',
     topicsCard: 'Güncel İşlenen Konular', homeworkCard: 'Ödev · Kontrol · Ek Görev',
-    studyCard: 'Öğretmen–Öğrenci Çalışması', attendCard: 'Devam Durumu' };
+    studyCard: 'Öğretmen–Öğrenci Çalışması', attendCard: 'Devam Durumu', mapCard: 'Kazanım Haritaları' };
   var openSec = '', animatedFor = '';
   function animateTiles() {
     var key = cacheKey(), box = $('tiles');
@@ -920,6 +930,7 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     var name = (d && d.student && d.student.name) || (st && st.name) || '';
     var h2 = openSec && $(openSec) ? $(openSec).querySelector('h2 span') : null;
     $('sheetTitle').textContent = SECTIONS[openSec] || '';
+    if (openSec === 'mapCard') { $('sheetSub').textContent = 'Bilgilendirme · YKS konu dağılımı'; return; }   // herkese aynı; öğrenci adı yazılmaz
     $('sheetSub').innerHTML = esc(name) + (h2 ? ' ' + h2.outerHTML : '');
   }
   // Bölüm, dokunulan kareden büyüyerek açılır ve kapanırken o kareye döner (başlık çubuğu karenin renginde).
@@ -944,10 +955,32 @@ svg.gr{width:100%;height:auto;display:block;overflow:visible}
     if (acc) sh.style.setProperty('--sacc', acc); else sh.style.removeProperty('--sacc');
     return true;
   }
+  // ── Kazanım Haritaları (Bilgilendirme): ekran ve veri GitHub sayfasındaki tek dosyadadır; yalnız bölüm açılınca iner.
+  // Öğrenci verisiyle bağı yoktur, sunucuya istek gitmez. Kaynak: VizyonEdu_Yayin/kazanim_haritalari.
+  var HARITA_URL = 'https://ferudunkeskin-code.github.io/VizyonEdu-Releases/videolar/kazanim_haritalari.js';
+  function openHarita(box, opts) {
+    if (!box) return;
+    if (window.VZ_HARITA) { window.VZ_HARITA.mount(box, opts); return; }
+    box.innerHTML = '<p class="hint">Yükleniyor…</p>';
+    if (openHarita.busy) return;
+    openHarita.busy = true;
+    var s = document.createElement('script');
+    function done() {
+      openHarita.busy = false;
+      if (window.VZ_HARITA) { window.VZ_HARITA.mount(box, opts); return; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+      box.innerHTML = '<p class="hint">Kazanım haritaları alınamadı. İnternet bağlantınızı kontrol edin.</p><button type="button" class="secondary">Yeniden dene</button>';
+      box.querySelector('button').addEventListener('click', function () { openHarita(box, opts); });
+    }
+    s.onload = done; s.onerror = done;
+    s.src = HARITA_URL;
+    document.head.appendChild(s);
+  }
   function openSheet(id) {
     if (!SECTIONS[id]) return;
     Object.keys(SECTIONS).forEach(function (k) { $(k).classList.toggle('on', k === id); });
     openSec = id;
+    if (id === 'mapCard') openHarita($('mapCard'), {});
     if (id === 'growthCard') {
       // Gelişim Grafikleri yalnız açılınca çizilir.
       try { renderGrowthLazy(state.liveCache[cacheKey()] || null, true); } catch (e) {
